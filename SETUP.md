@@ -88,3 +88,37 @@ uv run python check.py --url <url>        # also wakes your online app and sends
 ```
 
 `check.py` uses the keys in your environment, exactly as the professor will use his. If it fails for you, it will fail when grading too. Before you tag `final`, run it in a **fresh clone** of your fork, with a `.env` holding only the keys listed in `.env.example`. That is the quickest way to find a file you forgot to commit.
+
+## This project: Madrid Pump Pricing Assistant
+
+**Keys.** Only `GEMINI_API_KEY` is required (free key from <https://aistudio.google.com/apikey>; create it in your
+own Google Cloud project, because free limits are per project). `GEMINI_MODEL` is optional: leave it empty to use
+`gemini-3.5-flash-lite`, with `gemini-3.1-flash-lite` as automatic backup on quota errors. Render asks for
+`ROBOFLOW_API_KEY` too because the template's `render.yaml` lists it: leave it empty.
+
+**Nothing to download.** Everything the app needs is in the repo:
+
+| Path | What | Size |
+|---|---|---|
+| `data/raw/` | raw downloads: daily Gasolina 95 E5 prices of every station in Madrid city (Ministerio para la Transición Ecológica), Brent and USD/EUR (FRED) | ~0.4 MB |
+| `data/stations.csv`, `data/prices.csv`, `data/market.csv` | the 20 stations inside the M-30, their daily prices, Brent and the Madrid holiday calendar | ~70 KB |
+| `model/forecaster.joblib` | component A (random forest) | ~3 MB |
+| `cache/agent_cache.json` | the agent's answers for the evaluation, reference and drift inputs (batch runs only; the app always calls Gemini) | small |
+
+**First run.** `uv run python check.py` takes about a minute: the agent's answers for the drift demo are cached, so
+only the one test request calls Gemini (2-4 s).
+
+**Rebuilding everything from scratch** (optional, about 10 minutes plus Gemini quota):
+
+```bash
+uv run python scripts/fetch_data.py          # re-download raw data (public, no key)
+uv run python scripts/build_dataset.py       # data/raw -> data/*.csv
+uv run python scripts/train_model.py         # component A -> model/forecaster.joblib, eval/model_metrics.json
+uv run python scripts/make_eval_sets.py      # eval/cases.csv, reference.csv, shifted.csv
+uv run python main.py reference              # monitoring/reference_features.csv
+uv run python main.py evaluate               # eval/results.csv, eval/summary.json (calls Gemini for uncached cases)
+uv run python scripts/bandit_warmup.py       # RL bonus: simulated warm-up -> monitoring/bandit_prior.json
+uv run python main.py drift-demo
+```
+
+Delete `cache/agent_cache.json` and `eval/judge_cache.json` to force fresh Gemini calls.

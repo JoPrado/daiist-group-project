@@ -1,1 +1,13 @@
 input
+"{""station"": ""4595"", ""date"": ""2026-11-10"", ""brent_shock"": 0.21, ""price_bump"": 0.06}"
+"{""station"": ""4717"", ""date"": ""2026-11-06"", ""brent_shock"": 0.26, ""price_bump"": 0.08}"
+"{""station"": ""4352"", ""date"": ""2026-11-22"", ""brent_shock"": 0.18, ""price_bump"": 0.13}"
+"{""station"": ""4501"", ""date"": ""2026-11-20"", ""brent_shock"": 0.21, ""price_bump"": 0.14}"
+"{""station"": ""4352"", ""date"": ""2026-11-08"", ""brent_shock"": 0.28, ""price_bump"": 0.12}"
+"{""station"": ""4595"", ""date"": ""2026-11-02"", ""brent_shock"": 0.19, ""price_bump"": 0.11}"
+"{""station"": ""2916"", ""date"": ""2026-11-22"", ""brent_shock"": 0.28, ""price_bump"": 0.09}"
+"{""station"": ""4595"", ""date"": ""2026-11-20"", ""brent_shock"": 0.19, ""price_bump"": 0.09}"
+"{""station"": ""10943"", ""date"": ""2026-11-18"", ""brent_shock"": 0.2, ""price_bump"": 0.13}"
+"{""station"": ""3164"", ""date"": ""2026-11-14"", ""brent_shock"": 0.3, ""price_bump"": 0.11}"
+"{""station"": ""4501"", ""date"": ""2026-11-14"", ""brent_shock"": 0.26, ""price_bump"": 0.12}"
+"{""station"": ""2909"", ""date"": ""2026-11-27"", ""brent_shock"": 0.23, ""price_bump"": 0.08}"

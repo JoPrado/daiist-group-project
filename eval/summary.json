@@ -1,0 +1,104 @@
+{
+  "component_a": {
+    "model": "random_forest (non-linear)",
+    "test_month": {
+      "accuracy": 0.588,
+      "macro_f1": 0.587,
+      "n": 560
+    },
+    "test_baselines": {
+      "baseline: tomorrow = today (always flat)": {
+        "accuracy": 0.366,
+        "macro_f1": 0.268,
+        "n": 560
+      },
+      "baseline: same move as today": {
+        "accuracy": 0.607,
+        "macro_f1": 0.387,
+        "n": 560
+      }
+    },
+    "accuracy_on_cases": 0.538,
+    "cases": 26
+  },
+  "component_b": {
+    "in_scope_cases": 29,
+    "structured_output_ok": 1.0,
+    "called_all_three_tools": 1.0,
+    "mean_tool_calls": 4.07,
+    "price_broke_a_rule_before_guardrail": 0.0,
+    "agent_asked_for_review": 0.0
+  },
+  "end_to_end": {
+    "by_kind": {
+      "hard": {
+        "cases": 7,
+        "sent_to_review": 0.429,
+        "correct": 0.571
+      },
+      "normal": {
+        "cases": 16,
+        "sent_to_review": 0.25,
+        "correct": 0.5
+      },
+      "out_of_scope": {
+        "cases": 4,
+        "sent_to_review": 0.0,
+        "correct": 1.0
+      },
+      "review": {
+        "cases": 6,
+        "sent_to_review": 1.0,
+        "correct": 1.0
+      }
+    },
+    "overall_correct": 0.667,
+    "simulated_profit": {
+      "cases": 26,
+      "mean_eur_per_day_product": 1410.54,
+      "mean_eur_per_day_baseline": 1412.54,
+      "mean_eur_per_day_keep_today": 1407.24,
+      "product_minus_baseline_eur_per_day": -2.0,
+      "product_beats_baseline_share": 0.269,
+      "direction_correct_product": 0.615,
+      "direction_correct_baseline": 0.423,
+      "note": "SIMULATED: demand model and cost assumptions in components/economics.py",
+      "value_eur_per_year_one_station": -730
+    }
+  },
+  "judge": {
+    "model": "gemini-3.1-flash-lite",
+    "judged": 29,
+    "share_good": 1.0,
+    "planted_errors_caught": 1.0,
+    "planted_errors": 10
+  },
+  "cost": {
+    "mean_tokens": 3823,
+    "mean_cost_eur": 0.001317,
+    "median_agent_latency_s": 1.78,
+    "p90_agent_latency_s": 2.23,
+    "median_component_a_latency_s": 0.031,
+    "cost_per_month_eur_one_station_daily": 0.0395,
+    "cost_per_month_eur_20_stations_daily": 0.79,
+    "note": "paid-tier list price; the free tier costs 0"
+  },
+  "review_load": {
+    "station_days": 560,
+    "low_confidence": 0.293,
+    "brent_shock": 0.107,
+    "any": 0.4,
+    "agent_asked_on_cases": 0.0
+  },
+  "drift_false_alarms": {
+    "windows_per_size": 300,
+    "pool": 460,
+    "false_alarm_rate": {
+      "random 16": 0.617,
+      "random 50": 0.037,
+      "random 100": 0.003,
+      "16 distinct days": 0.333
+    },
+    "rule": "PSI > 0.25 and > 3 x chance; live alert needs 50+ requests"
+  }
+}

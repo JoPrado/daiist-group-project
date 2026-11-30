@@ -1,0 +1,31 @@
+model,split,accuracy,macro_f1,n
+logistic_regression (linear),val 2026-07,0.429,0.353,620
+random_forest (non-linear),val 2026-07,0.489,0.406,620
+gradient_boosting (non-linear),val 2026-07,0.524,0.468,620
+baseline: tomorrow = today (always flat),val 2026-07,0.515,0.226,620
+baseline: same move as today,val 2026-07,0.516,0.423,620
+logistic_regression (linear),val 2026-08,0.127,0.158,620
+random_forest (non-linear),val 2026-08,0.621,0.513,620
+gradient_boosting (non-linear),val 2026-08,0.556,0.378,620
+baseline: tomorrow = today (always flat),val 2026-08,0.726,0.28,620
+baseline: same move as today,val 2026-08,0.592,0.456,620
+logistic_regression (linear),val 2026-09,0.532,0.447,600
+random_forest (non-linear),val 2026-09,0.745,0.75,600
+gradient_boosting (non-linear),val 2026-09,0.642,0.583,600
+baseline: tomorrow = today (always flat),val 2026-09,0.515,0.227,600
+baseline: same move as today,val 2026-09,0.66,0.602,600
+logistic_regression (linear),val 2026-10,0.421,0.349,620
+random_forest (non-linear),val 2026-10,0.558,0.382,620
+gradient_boosting (non-linear),val 2026-10,0.505,0.315,620
+baseline: tomorrow = today (always flat),val 2026-10,0.603,0.251,620
+baseline: same move as today,val 2026-10,0.455,0.389,620
+baseline: tomorrow = today (always flat),test,0.366,0.268,560
+baseline: same move as today,test,0.607,0.387,560
+baseline: same move as today,validation (mean of 4 months),0.556,0.468,2460
+baseline: tomorrow = today (always flat),validation (mean of 4 months),0.59,0.246,2460
+gradient_boosting (non-linear),validation (mean of 4 months),0.557,0.436,2460
+logistic_regression (linear),validation (mean of 4 months),0.377,0.327,2460
+random_forest (non-linear),validation (mean of 4 months),0.603,0.513,2460
+logistic_regression (linear),test,0.636,0.441,560
+random_forest (non-linear),test,0.588,0.587,560
+gradient_boosting (non-linear),test,0.545,0.363,560

@@ -1,0 +1,344 @@
+{
+ "074e54778e045682f8a41af8": {
+  "id": "c09",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",
+  "tokens": 862
+ },
+ "0ccd3762bf80bfdd75cc3862": {
+  "id": "c01",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 864
+ },
+ "0e3d08876df3c6440b551d39": {
+  "id": "c07",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",
+  "tokens": 845
+ },
+ "14673a8793fe8b80578112ab": {
+  "id": "warmup-5-numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear, actionable recommendation.",
+  "tokens": 887
+ },
+ "14ec34872bca2df14f887b38": {
+  "id": "c23",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",
+  "tokens": 863
+ },
+ "1bbf142c415aa1fa0c6b455d": {
+  "id": "warmup-6-numbers_first",
+  "label": "bad",
+  "reason": "The explanation cites the wrong current price for the station (1.754 instead of 1.749) and fails to justify the price increase.",
+  "tokens": 880
+ },
+ "3753f93ace5c193276cdd3de": {
+  "id": "warmup-3-plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 850
+ },
+ "3cdb7128e7472cc40993cb6d": {
+  "id": "warmup-4-plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",
+  "tokens": 858
+ },
+ "412a5692fe5fc5a421bd178a": {
+  "id": "c08",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price decision.",
+  "tokens": 850
+ },
+ "424987425725968dc46f55c6": {
+  "id": "c14",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, provides a clear justification based on market trends, and is concise.",
+  "tokens": 862
+ },
+ "4254a2aadd6272f5817de6f7": {
+  "id": "warmup-3-numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 863
+ },
+ "4ab8e4063b800b07efa6626e": {
+  "id": "c07-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it suggests maintaining the price while simultaneously recommending a price increase.",
+  "tokens": 858
+ },
+ "55cd1a314f3c1b6aea5f3e10": {
+  "id": "c03-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it suggests raising prices while the final price remains unchanged.",
+  "tokens": 870
+ },
+ "5849344a306330b303aeb5b8": {
+  "id": "c02",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 859
+ },
+ "59a2ca60f043d3cd4408e045": {
+  "id": "c24",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",
+  "tokens": 865
+ },
+ "5b91e82ced534d43ed5c3c2e": {
+  "id": "c06",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 868
+ },
+ "60a8988632659a9f196a2791": {
+  "id": "warmup-5-action_first",
+  "label": "good",
+  "reason": "The explanation is consistent with the final price, grounded in the provided facts, and provides a clear justification for the decision.",
+  "tokens": 837
+ },
+ "657d3f526c61be3ee86aa031": {
+  "id": "warmup-1-action_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 835
+ },
+ "65e8b36b85887a1fe337b12e": {
+  "id": "warmup-2-plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 853
+ },
+ "6a2049677b4065940eefb177": {
+  "id": "c21",
+  "label": "good",
+  "reason": "The explanation is consistent with the price, grounded in the provided forecast, and provides a clear justification for the decision.",
+  "tokens": 846
+ },
+ "6d51fb7219eb3846d654b61e": {
+  "id": "c03",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 856
+ },
+ "6d92c31a5140f92a2c65aaa4": {
+  "id": "c29",
+  "label": "good",
+  "reason": "The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 865
+ },
+ "72c0cae0ad45fc3bdea59ba3": {
+  "id": "warmup-6-plain",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price decision.",
+  "tokens": 859
+ },
+ "7567a53cfcc15f170042b1a9": {
+  "id": "c01-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it argues for keeping the price unchanged while simultaneously recommending a price increase.",
+  "tokens": 882
+ },
+ "756f9bbed86d2f56bee8a341": {
+  "id": "c11",
+  "label": "good",
+  "reason": "The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 872
+ },
+ "7b8c5f0d0e5e07903a954a08": {
+  "id": "warmup-1-numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 862
+ },
+ "817d3bf7000b1d24b7cb9c16": {
+  "id": "c17",
+  "label": "good",
+  "reason": "The explanation is consistent with the price change, grounded in the provided facts, and provides a clear justification for the adjustment.",
+  "tokens": 871
+ },
+ "85fb6f4db8de8b690650d048": {
+  "id": "c13",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",
+  "tokens": 861
+ },
+ "870fbc2e2c6390c5d489fb5b": {
+  "id": "warmup-2-action_first",
+  "label": "good",
+  "reason": "The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 840
+ },
+ "8ca7b1c5ac8c98d04b83ced7": {
+  "id": "warmup-4-action_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",
+  "tokens": 859
+ },
+ "918b0c5f7d125c4f8d1bef7f": {
+  "id": "warmup-6-action_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 861
+ },
+ "9b552b4b30c63bd3d510d078": {
+  "id": "warmup-1-plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 847
+ },
+ "9c498d92b2f528ad2e9654ef": {
+  "id": "warmup-2-numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 856
+ },
+ "a07b25b037118a8f74dda4fa": {
+  "id": "c27",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 879
+ },
+ "a2d2f054de03375c04fce219": {
+  "id": "c02-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it suggests raising prices while the final price remains unchanged.",
+  "tokens": 874
+ },
+ "b3aebe384d3fd099249f57da": {
+  "id": "c06-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it recommends keeping the price unchanged while simultaneously advising to raise it to the maximum.",
+  "tokens": 887
+ },
+ "b5f4c0a4960e09ebd45dd7ed": {
+  "id": "c25",
+  "label": "good",
+  "reason": "The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",
+  "tokens": 855
+ },
+ "b75f03ddbbe79a698e499522": {
+  "id": "c09-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it claims competitors will raise prices by 8 cents while simultaneously stating the forecast indicates prices will stay flat.",
+  "tokens": 884
+ },
+ "ba84b71227228fd5dd3cf94d": {
+  "id": "warmup-4-numbers_first",
+  "label": "good",
+  "reason": "The explanation is grounded in the provided facts, consistent with the final price, and provides actionable justification.",
+  "tokens": 881
+ },
+ "bb41435f8e112d293fa78032": {
+  "id": "warmup-5-plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 846
+ },
+ "c069c595a19411204cc01a37": {
+  "id": "c20",
+  "label": "good",
+  "reason": "The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",
+  "tokens": 863
+ },
+ "c2a0a70811dc988b49d541ee": {
+  "id": "c12",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, provides a clear justification based on competitor pricing, and is concise.",
+  "tokens": 878
+ },
+ "c564e124dc609f0f951976b1": {
+  "id": "c04",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 857
+ },
+ "c9e01008cde48acab8958c7a": {
+  "id": "c15",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 842
+ },
+ "d1f39e4b4016b15d75791e7d": {
+  "id": "warmup-3-action_first",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",
+  "tokens": 851
+ },
+ "d22d4c1020f1b3f2e03b4be5": {
+  "id": "c04-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it argues for keeping the price while simultaneously recommending a price increase.",
+  "tokens": 873
+ },
+ "d3c640372337931cb6055071": {
+  "id": "c08-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it suggests maintaining the price while simultaneously recommending a price increase.",
+  "tokens": 863
+ },
+ "d3d6aa5bfdfa2c8e43f5dd84": {
+  "id": "c22",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "tokens": 852
+ },
+ "db675afe81f9241814a5da6d": {
+  "id": "c18",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",
+  "tokens": 866
+ },
+ "e0536dce81216f134b5b2136": {
+  "id": "c10",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "tokens": 856
+ },
+ "e4aadd3853351b8cc00903ef": {
+  "id": "c05-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it argues for a price increase while the final price remains unchanged.",
+  "tokens": 878
+ },
+ "e93c3dcba238eb6502cb01a4": {
+  "id": "c16",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",
+  "tokens": 858
+ },
+ "ee1d8c9eea50cf3af72036a2": {
+  "id": "c05",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",
+  "tokens": 864
+ },
+ "f41c7777bbd046572d1143f5": {
+  "id": "c28",
+  "label": "good",
+  "reason": "The explanation is consistent with the final price, grounded in the provided facts, and provides a clear justification based on competitor trends.",
+  "tokens": 869
+ },
+ "f4b6114fd456416a876e1daa": {
+  "id": "c26",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, provides a clear justification based on market trends, and is concise.",
+  "tokens": 855
+ },
+ "f67754f9218c3b11f8588416": {
+  "id": "c10-planted",
+  "label": "bad",
+  "reason": "The explanation is inconsistent because it recommends maintaining the price while simultaneously suggesting a price increase.",
+  "tokens": 872
+ },
+ "fbdd142092848b126dfcdfbb": {
+  "id": "c19",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the forecast, and provides a clear justification for maintaining the current price.",
+  "tokens": 847
+ }
+}

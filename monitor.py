@@ -1,9 +1,16 @@
 """
 Monitoring: quality signals over time, drift against the reference set, alerts.
 
-The thresholds below are PLACEHOLDERS. Choose yours and justify them in
-REPORT.md: how many false alarms on normal inputs you accept, and how big a
-shift has to be before it matters for your product.
+Thresholds (justified in REPORT.md, measured by evaluate.py on random windows of normal
+November traffic and on the oil-shock inputs of eval/shifted.csv):
+
+- Drift fires when a feature's PSI exceeds 0.25 AND 3x the PSI chance alone gives for these
+  sample sizes. With 2x, as in the template, brent_chg_3d and area_chg_1d (the same for every
+  station on a given day, so samples come in clumps) fired on ~1/4 of normal windows each.
+- The live alert waits for 50 requests: false alarms are ~4% at 50 and ~1% at 100, while the
+  oil-shock inputs give PSI 4-7, far above the threshold.
+- 👎 alert at 40% of rated requests: about twice the share of cases the review rule already
+  sends to the manager on calm days, i.e. clearly worse than what we evaluated.
 """
 
 from pathlib import Path
@@ -15,25 +22,26 @@ ROOT = Path(__file__).resolve().parent
 REFERENCE_FILE = ROOT / "monitoring" / "reference_features.csv"
 
 PSI_BINS = 5           # quantile bins of the reference; few, because samples are small
-PSI_ALERT = 0.25       # PLACEHOLDER: alert when a feature's PSI exceeds this...
-NOISE_MULTIPLE = 2     # ...and this many times the PSI expected by chance (psi_noise)
+PSI_ALERT = 0.25       # alert when a feature's PSI exceeds this...
+NOISE_MULTIPLE = 3     # ...and this many times the PSI expected by chance (psi_noise)
 WINDOW = 100           # the drift check looks at the last WINDOW requests...
-MIN_WINDOW = 20        # ...and stays silent with fewer than this
-THUMBS_DOWN_ALERT = 0.4  # PLACEHOLDER: alert when this share of rated requests is 👎
+MIN_WINDOW = 50        # ...and stays silent with fewer than this
+THUMBS_DOWN_ALERT = 0.4  # alert when this share of rated requests is 👎
 
 
 def _bin(values: np.ndarray, reference: np.ndarray, bins: int) -> np.ndarray:
     """Bin index of each value, with bins defined by the reference.
 
-    A feature with few distinct values in the reference (counts, labels coded as
-    numbers) gets one bin per value plus one for anything else; a continuous one
-    gets quantile bins, so each holds about the same share of the reference.
+    A feature with few distinct values in the reference (prices move in whole cents)
+    gets one bin per value, and other values go to the bin of the nearest reference
+    value (the template used a single "anything else" bin, which made any unseen
+    value, e.g. -0.8 cents, look like drift). A continuous one gets quantile bins,
+    so each holds about the same share of the reference.
     """
     distinct = np.unique(reference)
     if len(distinct) <= bins:
-        index = np.searchsorted(distinct, values)
-        found = (index < len(distinct)) & (distinct[np.minimum(index, len(distinct) - 1)] == values)
-        return np.where(found, index, len(distinct))
+        midpoints = (distinct[1:] + distinct[:-1]) / 2
+        return np.searchsorted(midpoints, values)
     edges = np.unique(np.quantile(reference, np.linspace(0, 1, bins + 1)[1:-1]))
     return np.searchsorted(edges, values, side="right")
 
@@ -123,6 +131,28 @@ def summary(logs: pd.DataFrame) -> pd.DataFrame:
         "total cost (€)": round(float(logs["cost_eur"].sum()), 4),
     }
     return pd.DataFrame({"metric": list(rows), "value": [str(v) for v in rows.values()]})
+
+
+def _component_b(logs: pd.DataFrame) -> pd.DataFrame:
+    return pd.json_normalize([o.get("component_b", {}) if isinstance(o, dict) else {} for o in logs["outputs"]])
+
+
+def routing_breakdown(logs: pd.DataFrame) -> pd.DataFrame:
+    """How many requests each review reason sent to the manager (a request can have several)."""
+    if logs.empty:
+        return pd.DataFrame(columns=["reason", "requests", "share of requests"])
+    b = _component_b(logs)
+    counts: dict[str, int] = {}
+    for reasons in b.get("review_reasons", pd.Series(dtype=object)).dropna():
+        for reason in reasons:
+            key = reason.split(":")[0] if "rule" in reason else reason.split(" ")[0] + " " + reason.split(" ")[1]
+            key = {"forecast confidence": "low forecast confidence", "Brent moved": "Brent shock",
+                   "AI assistant": "AI assistant unavailable", "the agent": "agent asked for review"}.get(key, key)
+            counts[key] = counts.get(key, 0) + 1
+    if "status" in b:
+        counts["out of scope (refused)"] = int((b["status"] == "refused").sum())
+    rows = [{"reason": k, "requests": v, "share of requests": f"{v / len(logs):.0%}"} for k, v in counts.items()]
+    return pd.DataFrame(rows, columns=["reason", "requests", "share of requests"])
 
 
 def alerts(logs: pd.DataFrame, reference: pd.DataFrame | None) -> list[str]:

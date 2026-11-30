@@ -1,0 +1,128 @@
+[
+ {
+  "input": "4352 2026-11-01",
+  "style": "plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "explanation": "The ML model forecasts a flat competitor mean with 67% probability, while Brent and competitor prices remain stable. Keeping today's price of 1.859 EUR/litre maintains our usual gap to the mean while respecting all pricing limits."
+ },
+ {
+  "input": "4352 2026-11-01",
+  "style": "numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "explanation": "Competitor mean forecast is FLAT (67%), competitor mean is 1.851 EUR/L, and Brent 7-day change is -6.05%. Maintaining today's price at 1.859 EUR/L to stay aligned with the flat competitor outlook and within allowed pricing limits."
+ },
+ {
+  "input": "4352 2026-11-01",
+  "style": "action_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "explanation": "Maintain today's price at 1.859. The ML forecast predicts flat competitor prices tomorrow with 67% probability, and Brent crude has remained relatively stable over recent days."
+ },
+ {
+  "input": "4526 2026-11-01",
+  "style": "plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "explanation": "The competitor forecast is flat at 70% probability, and today's competitor mean is 1.849 EUR/litre. Keeping our price at 1.859 EUR/litre maintains our usual gap to the mean while fully complying with daily price change rules."
+ },
+ {
+  "input": "4526 2026-11-01",
+  "style": "numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "explanation": "Competitor mean is 1.849 EUR/litre, flat forecast at 70% probability, and Brent 7-day change is -6.05%. Keeping tomorrow's price unchanged at 1.859 EUR/litre as competitors are expected to remain flat."
+ },
+ {
+  "input": "4526 2026-11-01",
+  "style": "action_first",
+  "label": "good",
+  "reason": "The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "explanation": "Keep price at 1.859. The competitor forecast predicts a flat market with 70% probability, and today's price already aligns well with our usual gap to the competitor mean."
+ },
+ {
+  "input": "4717 2026-11-02",
+  "style": "plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "explanation": "The forecast predicts flat competitor prices tomorrow, and Brent has mixed signals with a short-term rise and 30-day drop. Keeping today's price of 1.769 EUR/litre maintains our usual gap while complying with all pricing rules."
+ },
+ {
+  "input": "4717 2026-11-02",
+  "style": "numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",
+  "explanation": "Competitor mean is 1.835 EUR/litre, Brent 30d change is -10.57%, and the forecast is FLAT with 62% probability. Keeping tomorrow's price at today's level of 1.769 EUR/litre to match stable market conditions."
+ },
+ {
+  "input": "4717 2026-11-02",
+  "style": "action_first",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",
+  "explanation": "Keep the price at 1.769 EUR/litre. The ML forecast expects the competitors' mean to stay flat at 1.835, and today's price already respects the usual gap of -0.110."
+ },
+ {
+  "input": "4526 2026-11-06",
+  "style": "plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",
+  "explanation": "Competitor prices are trending down by 1 cent and the ML model indicates a down forecast with 47% probability. Brent is also down sharply over the past week, supporting a lower pump price of 1.819 EUR/litre."
+ },
+ {
+  "input": "4526 2026-11-06",
+  "style": "numbers_first",
+  "label": "good",
+  "reason": "The explanation is grounded in the provided facts, consistent with the final price, and provides actionable justification.",
+  "explanation": "Competitors' mean is down at 1.817 EUR/litre, Brent dropped 15.55% over 7 days, and the ML forecast expects a DOWN trend (47% probability). We recommend lowering tomorrow's price to 1.819 EUR/litre to maintain competitiveness while adhering to the 3-cent rule."
+ },
+ {
+  "input": "4526 2026-11-06",
+  "style": "action_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",
+  "explanation": "Lower to 1.815 to follow the downward forecast and competitor trend. The competitor mean is 1.817 with a 1-day drop across nearby stations, while Brent continues to decline significantly over 3 and 7 days."
+ },
+ {
+  "input": "4500 2026-11-07",
+  "style": "plain",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "explanation": "The competitor forecast indicates a flat trend tomorrow, and Brent has dropped significantly over the past week. Maintaining today's price of 1.779 EUR/litre respects our usual gap to competitors while complying with all rules."
+ },
+ {
+  "input": "4500 2026-11-07",
+  "style": "numbers_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear, actionable recommendation.",
+  "explanation": "Competitor mean is 1.803 EUR/l with FLAT forecast (54% prob), Brent 30d change is -22.13% with 3d down -8.28%, and our station price today is 1.779 EUR/l maintaining our usual gap. We recommend keeping tomorrow's price at 1.779 EUR/l as the market remains flat."
+ },
+ {
+  "input": "4500 2026-11-07",
+  "style": "action_first",
+  "label": "good",
+  "reason": "The explanation is consistent with the final price, grounded in the provided facts, and provides a clear justification for the decision.",
+  "explanation": "Keep at 1.779. The competitor mean is expected to stay flat tomorrow with 54% probability, and Brent has dropped sharply over the last week."
+ },
+ {
+  "input": "3164 2026-11-07",
+  "style": "plain",
+  "label": "good",
+  "reason": "The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price decision.",
+  "explanation": "The competitor mean is forecasted to stay flat and Brent prices have fallen significantly over the past week, justifying holding our price at 1.749 EUR/litre. This price complies with all regulatory rules and maintains our usual gap."
+ },
+ {
+  "input": "3164 2026-11-07",
+  "style": "numbers_first",
+  "label": "bad",
+  "reason": "The explanation cites the wrong current price for the station (1.754 instead of 1.749) and fails to justify the price increase.",
+  "explanation": "Competitor mean is 1.784 EUR/l with a FLAT forecast (48%), and Brent dropped 18.51% over 7 days. Keeping the price stable at 1.754 EUR/l maintains our competitive gap amid downward market pressure."
+ },
+ {
+  "input": "3164 2026-11-07",
+  "style": "action_first",
+  "label": "good",
+  "reason": "The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",
+  "explanation": "Maintain price at 1.749. The ML forecast expects competitor prices to stay flat with a 48% probability, and Brent crude shows a sharp 3-day decline of -8.28% that advises against raising prices."
+ }
+]

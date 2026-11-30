@@ -1,0 +1,14 @@
+{
+  "plain": {
+    "good": 6,
+    "bad": 0
+  },
+  "numbers_first": {
+    "good": 5,
+    "bad": 1
+  },
+  "action_first": {
+    "good": 6,
+    "bad": 0
+  }
+}

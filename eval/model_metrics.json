@@ -1,0 +1,136 @@
+{
+  "chosen_model": "random_forest (non-linear)",
+  "split": {
+    "validation_months": [
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "final_train_end": "2026-10-31",
+    "test_end": "2026-11-28",
+    "rows": {
+      "final_train": 7000,
+      "test": 560
+    }
+  },
+  "validation_mean": {
+    "baseline: same move as today": {
+      "accuracy": 0.556,
+      "macro_f1": 0.468
+    },
+    "baseline: tomorrow = today (always flat)": {
+      "accuracy": 0.59,
+      "macro_f1": 0.246
+    },
+    "gradient_boosting (non-linear)": {
+      "accuracy": 0.557,
+      "macro_f1": 0.436
+    },
+    "logistic_regression (linear)": {
+      "accuracy": 0.377,
+      "macro_f1": 0.327
+    },
+    "random_forest (non-linear)": {
+      "accuracy": 0.603,
+      "macro_f1": 0.513
+    }
+  },
+  "threshold_eur": 0.005,
+  "test": {
+    "accuracy": 0.588,
+    "macro_f1": 0.587,
+    "n": 560
+  },
+  "test_baselines": {
+    "baseline: tomorrow = today (always flat)": {
+      "accuracy": 0.366,
+      "macro_f1": 0.268,
+      "n": 560
+    },
+    "baseline: same move as today": {
+      "accuracy": 0.607,
+      "macro_f1": 0.387,
+      "n": 560
+    }
+  },
+  "confusion_matrix_test": {
+    "labels": [
+      "down",
+      "flat",
+      "up"
+    ],
+    "rows_true_cols_pred": [
+      [
+        154,
+        201,
+        0
+      ],
+      [
+        30,
+        175,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "accuracy_by_confidence_test": {
+    "(0.4, 0.5]": {
+      "mean": 0.4,
+      "count": 165
+    },
+    "(0.5, 0.6]": {
+      "mean": 0.583,
+      "count": 242
+    },
+    "(0.6, 0.7]": {
+      "mean": 0.807,
+      "count": 119
+    },
+    "(0.7, 0.8]": {
+      "mean": 0.667,
+      "count": 24
+    },
+    "(0.8, 1.0]": {
+      "mean": 1.0,
+      "count": 10
+    }
+  },
+  "feature_importance": {
+    "brent_chg_3d": 0.1071,
+    "brent_chg_1d": 0.1037,
+    "brent_chg_7d": 0.1011,
+    "area_chg_1d": 0.0849,
+    "brent_chg_14d": 0.0774,
+    "spread_dev_28d": 0.0624,
+    "comp_chg_14d": 0.0568,
+    "n_area_down_1d": 0.0539,
+    "comp_chg_7d": 0.0482,
+    "comp_chg_3d": 0.0478,
+    "spread_over_brent": 0.0452,
+    "dow": 0.0435,
+    "n_area_up_1d": 0.0397,
+    "price": 0.0249,
+    "comp_chg_1d": 0.0221,
+    "own_chg_7d": 0.0204,
+    "own_chg_3d": 0.012,
+    "weekend_tomorrow": 0.0083,
+    "n_comp_down_1d": 0.0075,
+    "n_comp_up_1d": 0.007,
+    "gap_comp_mean": 0.0056,
+    "gap_area_avg": 0.0054,
+    "gap_cheapest": 0.0052,
+    "own_chg_1d": 0.0037,
+    "holiday_tomorrow": 0.0029,
+    "days_since_own_change": 0.0026,
+    "brand_REPSOL": 0.0005,
+    "brand_CEPSA/MOEVE": 0.0001,
+    "brand_SHELL": 0.0001,
+    "brand_BP": 0.0,
+    "brand_LOW_COST/OTHER": 0.0
+  }
+}

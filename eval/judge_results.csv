@@ -1,0 +1,30 @@
+id,label,reason,tokens
+c01,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",864
+c02,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",859
+c03,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",856
+c04,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",857
+c05,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",864
+c06,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",868
+c07,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",845
+c08,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price decision.",850
+c09,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",862
+c10,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",856
+c11,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the pricing decision.",872
+c12,good,"The explanation is consistent with the facts, provides a clear justification based on competitor pricing, and is concise.",878
+c13,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",861
+c14,good,"The explanation is consistent with the facts, provides a clear justification based on market trends, and is concise.",862
+c15,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",842
+c16,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",858
+c17,good,"The explanation is consistent with the price change, grounded in the provided facts, and provides a clear justification for the adjustment.",871
+c18,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",866
+c19,good,"The explanation is consistent with the facts, grounded in the forecast, and provides a clear justification for maintaining the current price.",847
+c20,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",863
+c21,good,"The explanation is consistent with the price, grounded in the provided forecast, and provides a clear justification for the decision.",846
+c22,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for maintaining the current price.",852
+c23,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the pricing decision.",863
+c24,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",865
+c25,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",855
+c26,good,"The explanation is consistent with the facts, provides a clear justification based on market trends, and is concise.",855
+c27,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the pricing decision.",879
+c28,good,"The explanation is consistent with the final price, grounded in the provided facts, and provides a clear justification based on competitor trends.",869
+c29,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the pricing decision.",865
