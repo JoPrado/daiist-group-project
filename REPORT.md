@@ -43,7 +43,9 @@ simulated with a deliberately simple model (`components/economics.py`), the same
   station 1/6; pricing 1 c above the other five loses about 3 % of its customers. 3.4 per euro is the value at
   which a €0.29/l margin is profit-maximising for 6 identical stations (1 / (1.21 × 0.29 × 5/6)).
 
-`TEAM: value figure from eval/summary.json → end_to_end.simulated_profit`.
+Result (26 real days, v2): **+€2.73 per station per day** against the baseline under this model (**+€996 a
+year**). Under demand models the product never uses: +€2.34 a day if drivers compare with the average price (G1),
+−€6.42 a day if they look for the cheapest station (G2). See Evaluation.
 
 `TEAM: refine the business case in your own words.`
 
@@ -271,7 +273,13 @@ changed and why". `TEAM: interpret.`
 **LLM judge.** Rubric (`components/judge.py`): an explanation is good only if it is consistent with the final price
 and routing, every number in it appears in the facts the agent had, it gives at least one real reason, and a
 manager can act on it in a few seconds. The judge is Gemini 3.1 Flash-Lite (not the agent's model). It labelled
-28/29 real explanations good. To check that it can say "bad" at all, we planted a contradictory, invented
+**17/29** v2 explanations good (v1: 28/29). Most of the 12 "bad" labels come from the judge, not the agent: it was
+given the forecast, competitor prices and Brent, but **not** the output of `get_best_price` or the rules, so it
+flagged numbers the agent took from those tools as invented (the competitors' expected mean in c09, c14, c20, c26;
+the daily limit in c05, c06) and price rises in a falling market, which the profit tool chooses on purpose, as
+contradictions (c10, c17). In c13, c18, c22 and c23 it also read the forecast as being about our own price. We fixed
+the facts it receives (it now sees the same tool outputs as the agent, `evaluate.py`); after re-running
+`main.py evaluate`: **27/29** good (93 %). To check that it can say "bad" at all, we planted a contradictory, invented
 sentence in 10 explanations: it caught **10/10**. Agreement with our own labels: `TEAM: label
 eval/labeling_sheet.csv (20+), copy id,label,comment into eval/human_labels.csv, re-run main.py evaluate →
 summary.json judge.agreement and cohen_kappa`.
@@ -355,8 +363,8 @@ case sent to review. 10 of 33 cases failed, all normal, all for one cause:
 | The product earned less than the baseline (main model) | | none of the 23 normal and hard cases (more on 20, the same on c11, c14, c16) |
 
 **The forecast was wrong in 10 normal and hard cases, but no case lost money because of it** under the main model:
-"flat" when competitors fell (c03, c04, c09), "down" when they stayed flat (c06), "up" when they stayed flat (c07,
-c22) or fell (c13, c20, c23), "flat" when they fell (c19). The expected competitor prices were off in these
+"flat" when competitors fell (c03, c04, c09, c19), "down" when they stayed flat (c06), "up" when they stayed flat
+(c07, c22) or fell (c13, c20, c23). The expected competitor prices were off in these
 cases, but only by a little: the tool moves them by 1.5 c × (P(up) − P(down)), so less than 1.5 c. Five of these
 (c03, c04, c06, c07, c09) are among the 10 failures above, because the same low confidence sent them to review.
 

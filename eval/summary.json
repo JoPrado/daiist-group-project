@@ -100,7 +100,7 @@
   "judge": {
     "model": "gemini-3.1-flash-lite",
     "judged": 29,
-    "share_good": 0.586,
+    "share_good": 0.931,
     "planted_errors_caught": 1.0,
     "planted_errors": 10
   },

@@ -265,11 +265,24 @@ def main() -> None:
     # 4. Judge
     pd.DataFrame(sheet).to_csv(EVAL / "labeling_sheet.csv", index=False)
     judged = []
+    outputs_by_id = results.set_index("id")["outputs"].to_dict() if "outputs" in results else {}
+
+    def judge_facts(item: dict, ctx) -> dict:
+        """The facts the agent had: forecast, competitor prices, Brent, the profit tool's output and the rules."""
+        facts = {"forecast": item["forecast"], "competitors": tools.get_competitor_prices(ctx),
+                 "brent": tools.get_brent_trend(ctx), "today_price": item["today_price"],
+                 "rules": tools.check_rules(ctx, item["final_price"])}
+        try:
+            probabilities = json.loads(outputs_by_id[item["id"]])["component_a"]["probabilities"]
+            facts["best_price"] = tools.get_best_price(ctx, probabilities)
+        except (KeyError, TypeError, ValueError):
+            pass
+        return facts
+
     for item in sheet:
         case = next(c for c in cases if c["id"] == item["id"])
         ctx = data.context(case["input"])
-        facts = {"forecast": item["forecast"], "competitors": tools.get_competitor_prices(ctx),
-                 "brent": tools.get_brent_trend(ctx), "today_price": item["today_price"]}
+        facts = judge_facts(item, ctx)
         try:
             judged.append(judge.judge(item["id"], facts, item["final_price"], item["routing"], item["explanation"]))
         except Exception as error:  # noqa: BLE001
@@ -280,8 +293,7 @@ def main() -> None:
     for item in sheet[:10]:
         case = next(c for c in cases if c["id"] == item["id"])
         ctx = data.context(case["input"])
-        facts = {"forecast": item["forecast"], "competitors": tools.get_competitor_prices(ctx),
-                 "brent": tools.get_brent_trend(ctx), "today_price": item["today_price"]}
+        facts = judge_facts(item, ctx)
         wrong = item["explanation"] + " Competitors will raise prices by 8 cents tomorrow, so we should raise ours to the maximum."
         try:
             planted.append(judge.judge(item["id"] + "-planted", facts, item["final_price"], item["routing"], wrong))

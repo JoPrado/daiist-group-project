@@ -1,30 +1,30 @@
 id,label,reason,tokens
-c01,good,"The explanation is consistent with the final price, grounded in the provided forecast, and provides a clear justification for the price change.",870
-c02,good,"The explanation is consistent with the final price, grounded in the forecast, and provides a clear, actionable justification.",843
-c03,good,"The explanation is consistent with the final price, grounded in the provided forecast, and provides a clear justification for the pricing decision.",842
-c04,good,"The explanation is consistent with the final price, grounded in the provided facts, and provides a clear justification for the pricing decision.",859
-c05,bad,"The explanation claims the price is within the allowed daily change limit, but the facts do not provide a daily change limit.",841
-c06,bad,The recommended price of 1.749 exceeds the daily price adjustment limit of 0.02 EUR/litre relative to today's price of 1.799.,870
-c07,good,"The explanation is consistent with the final price, grounded in the provided forecast, and provides a concise justification for the manager.",850
-c08,good,"The explanation is consistent with the final price, grounded in competitor trends, and provides a clear, actionable recommendation.",852
-c09,bad,"The explanation cites a competitor mean of 1.636, which does not match the provided competitor_mean_today of 1.635.",856
-c10,bad,"The explanation claims a downward trend in competitor prices but suggests raising the price, which is contradictory.",859
-c11,good,"The explanation is consistent with the final price, grounded in competitor data, and provides a clear justification for the price change.",852
-c12,good,"The explanation is consistent with the final price, grounded in the provided competitor data, and provides a clear justification.",851
-c13,bad,"The explanation claims competitor prices are expected to rise, but the provided facts do not contain a forecast for competitor prices.",846
-c14,bad,The explanation cites a competitor mean price of 1.755 which does not appear in the provided facts.,853
-c15,good,"The explanation is consistent with the final price, grounded in the provided competitor data, and provides a clear justification for the pricing strategy.",855
-c16,good,"The explanation is consistent with the final price, grounded in the provided facts, and provides a clear justification for the price adjustment.",856
-c17,bad,The explanation is inconsistent because it justifies a price increase to 1.669 while the forecast predicts a downward trend and the current price is 1.619.,857
-c18,bad,"The explanation claims competitor prices are forecasted to go down, but the forecast provided in the facts is for the station's own price, not competitor prices.",871
-c19,good,"The explanation is consistent with the final price, grounded in competitor data, and provides a clear justification for the price adjustment.",841
-c20,bad,The explanation cites a competitor mean price of 1.632 which does not appear in the provided facts.,845
-c21,good,"The explanation is consistent with the final price, grounded in the forecast, and provides a clear justification for the pricing decision.",854
-c22,bad,"The explanation claims competitors are expected to trend upward, but the facts only provide a general forecast for the market, not specific competitor price trends.",851
-c23,bad,"The explanation claims the forecast predicts competitor prices will go up, but the facts state the forecast is for the station's own price trend, not competitor prices.",859
-c24,good,"The explanation is consistent with the final price, grounded in the forecast, and provides a clear justification for the change.",846
-c25,good,"The explanation is consistent with the final price, grounded in the forecast, and provides a clear, actionable justification.",852
-c26,bad,The explanation cites a competitor mean forecast of 1.791 EUR/litre which is not present in the provided facts.,845
-c27,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price increase.",851
-c28,good,"The explanation is consistent with the facts, provides a clear justification based on the forecast, and is concise.",845
-c29,good,"The explanation is consistent with the final price, grounded in the forecast, and provides a clear justification for the pricing decision.",848
+c01,bad,"The explanation incorrectly states that the competitors' mean price is forecast to go down, while the facts show a negligible change of -0.002 EUR.",1129
+c02,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price change.",1092
+c03,good,"The explanation is consistent with the facts, grounded in the forecast, and provides a clear justification for the price change.",1090
+c04,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",1110
+c05,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1094
+c06,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1109
+c07,good,"The explanation is consistent with the data, grounded in the forecast, and provides a clear justification for the price change.",1102
+c08,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1108
+c09,good,"The explanation is consistent with the facts, grounded in the forecast data, and provides a clear justification for the price change.",1100
+c10,bad,"The explanation claims a downward trend in competitor prices but suggests raising the price, which is contradictory.",1113
+c11,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1104
+c12,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",1108
+c13,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1099
+c14,good,"The explanation is consistent with the facts, grounded in the competitor forecast, and provides a clear justification for the price change.",1108
+c15,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",1107
+c16,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1108
+c17,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1100
+c18,good,"The explanation is consistent with the facts, grounded in the provided data, and provides a clear justification for the price change.",1116
+c19,good,The explanation correctly identifies the price and justifies it using the competitor forecast.,1086
+c20,good,"The explanation is consistent with the data, grounded in the provided competitor forecast, and concise.",1094
+c21,good,"The explanation is consistent with the data, grounded in the forecast, and provides a clear justification for the price change.",1107
+c22,good,"The explanation is consistent with the data, grounded in the forecast, and provides a concise justification for the price change.",1098
+c23,good,"The explanation is consistent, grounded in the provided facts, and provides a clear justification for the price increase.",1102
+c24,good,"The explanation is consistent with the data, grounded in the forecast, and provides a clear justification for the price change.",1097
+c25,good,"The explanation is consistent with the facts, provides a clear justification based on competitor trends, and is concise.",1105
+c26,good,"The explanation is consistent with the facts, grounded in the forecast data, and provides a clear justification for the price change.",1096
+c27,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price increase.",1109
+c28,good,"The explanation is consistent with the data, grounded in the provided facts, and provides a clear justification for the price change.",1102
+c29,good,"The explanation is consistent with the facts, grounded in the competitor forecast, and provides a concise justification for the price change.",1102
