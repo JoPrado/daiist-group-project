@@ -168,6 +168,7 @@ def main() -> None:
                 "baseline_price": round(baseline, 3),
                 "agent_broke_rule": b["final_price"] != b["recommended_price"],
                 "tools_ok": {"get_competitor_prices", "get_brent_trend", "check_rules"} <= set(b["tools_called"]),
+                "used_best_price_tool": "get_best_price" in b["tools_called"],
                 "n_tool_calls": len(b["tools_called"]), "agent_latency_s": b["agent_latency_s"],
                 "cached": b.get("cached", False),
             }
@@ -179,6 +180,10 @@ def main() -> None:
                     "profit_keep_today": round(economics.simulated_profit(t["today_price"], *args), 2),
                     "baseline_direction_ok": direction_ok(baseline - t["today_price"], t["actual_move"]),
                 }
+                for g, f in (("g1", economics.profit_g1), ("g2", economics.profit_g2)):  # robustness graders
+                    row |= {f"{g}_product": round(f(b["final_price"], *args), 2),
+                            f"{g}_baseline": round(f(baseline, *args), 2),
+                            f"{g}_keep_today": round(f(t["today_price"], *args), 2)}
             if b["status"] == "ok":
                 sheet.append({"id": case["id"], "input": case["input"], "forecast": f"{a['prediction']} ({a['confidence']:.0%})",
                               "today_price": t["today_price"], "final_price": b["final_price"], "routing": b["routing"],
@@ -209,6 +214,7 @@ def main() -> None:
         "structured_output_ok": round((inscope.agent_status == "ok").mean(), 3) if len(inscope) else None,
         "called_all_three_tools": round(ok.tools_ok.mean(), 3) if len(ok) else None,
         "mean_tool_calls": round(ok.n_tool_calls.mean(), 2) if len(ok) else None,
+        "called_get_best_price": round(ok.used_best_price_tool.astype(float).mean(), 3) if len(ok) and "used_best_price_tool" in ok else None,
         "price_broke_a_rule_before_guardrail": round(ok.agent_broke_rule.mean(), 3) if len(ok) else None,
         "agent_asked_for_review": round((ok.agent_routing == "send_to_manager").mean(), 3) if len(ok) else None,
     }
@@ -234,6 +240,16 @@ def main() -> None:
         }
         s = summary["end_to_end"]["simulated_profit"]
         s["value_eur_per_year_one_station"] = round(s["product_minus_baseline_eur_per_day"] * 365)
+        s["robustness"] = {}
+        for g, name in (("g1", "G1: drivers compare with the average"), ("g2", "G2: drivers look for the cheapest")):
+            d = prof[f"{g}_product"] - prof[f"{g}_baseline"]
+            s["robustness"][g] = {"model": name, "product": round(prof[f"{g}_product"].mean(), 2),
+                                  "baseline": round(prof[f"{g}_baseline"].mean(), 2),
+                                  "keep_today": round(prof[f"{g}_keep_today"].mean(), 2),
+                                  "product_minus_baseline": round(d.mean(), 2),
+                                  "product_beats_baseline_share": round(float((d > 0.005).mean()), 3),
+                                  "baseline_beats_product_share": round(float((d < -0.005).mean()), 3)}
+            print(f"  {name}: product €{s['robustness'][g]['product']}, baseline €{s['robustness'][g]['baseline']}")
         print(f"\nSIMULATED profit per day: product €{s['mean_eur_per_day_product']}, baseline €{s['mean_eur_per_day_baseline']}, "
               f"keep today €{s['mean_eur_per_day_keep_today']} ({len(prof)} real days)")
 

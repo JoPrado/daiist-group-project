@@ -2,7 +2,7 @@
 Component B (agentic LLM): turns component A's forecast into tomorrow's price, a routing and an explanation.
 
 Gemini with function calling. The agent must check facts with tools (competitor prices, Brent, the
-pricing rules) and finish by calling `submit_recommendation`, so its output is always structured.
+pricing rules, the most profitable price given the forecast) and finish by calling `submit_recommendation`, so its output is always structured.
 Every function call is forced (mode ANY), and the loop stops after MAX_TURNS.
 
 Model: gemini-3.5-flash-lite (chosen on 30 Nov 2026 over 3.1 Flash-Lite and 3.8 Flash: equally correct tool
@@ -30,7 +30,7 @@ from components import data, tools
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_FILE = ROOT / "cache" / "agent_cache.json"
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"  # v2: get_best_price tool, aims at the most profitable price
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 BACKUP_MODEL = "gemini-3.1-flash-lite"
 MAX_TURNS = 8
@@ -58,12 +58,12 @@ competitors will go UP (more than +0.5 cent), stay FLAT, or go DOWN (more than -
 with the model's probability for each class.
 
 Steps:
-1. Call get_competitor_prices and get_brent_trend.
-2. Decide a price. The station sells most litres when it is close to its competitors' mean price and earns
-   more per litre when it is higher. Aim at the competitors' expected mean tomorrow plus the station's usual
-   gap to them. If competitors are likely to rise, rise with them; if they are likely to fall, follow them
-   down; if the forecast is unsure, stay close to today's price. Brent reaches pump prices with a lag of
-   days to weeks: a sustained Brent rise supports a higher price, a fall a lower one.
+1. Call get_competitor_prices, get_brent_trend and get_best_price.
+2. Decide a price. get_best_price returns the most profitable price within the rules, given where the
+   competitors are expected to be tomorrow: cheaper sells more litres, dearer earns more per litre, and it
+   balances the two. Use its best_price as your price unless the facts give a clear reason not to (for
+   example Brent moved sharply, or competitor prices look wrong); if you depart from it, say why and send
+   the case to the manager. Brent reaches pump prices with a lag of days to weeks.
 3. Call check_rules with your price. If it is not ok, change the price and check again.
 4. Call submit_recommendation exactly once. Choose routing "send_to_manager" when you are unsure, when the
    data look unusual (Brent moved sharply, prices jumped, the forecast contradicts the facts), or when no
@@ -80,6 +80,10 @@ FUNCTIONS = [
     {"name": "get_brent_trend",
      "description": "Latest Brent crude price (USD/bbl and EUR/litre), its change over 3, 7 and 30 days, the unit cost it "
                     "implies and the lowest allowed pump price.",
+     "parameters": {"type": "object", "properties": {}}},
+    {"name": "get_best_price",
+     "description": "The most profitable price for tomorrow within the rules, given the forecast: competitors' expected "
+                    "prices tomorrow, and the expected litres, margin and profit at the best price and at today's price.",
      "parameters": {"type": "object", "properties": {}}},
     {"name": "check_rules",
      "description": "Checks a proposed price for tomorrow against the rules: not below the cost floor, and at most "
@@ -133,11 +137,13 @@ def _save(key: str, value: dict) -> None:
 
 # --- The agent ---------------------------------------------------------------------------
 
-def _execute(ctx: data.Context, name: str, args: dict) -> dict:
+def _execute(ctx: data.Context, name: str, args: dict, forecast: dict) -> dict:
     if name == "get_competitor_prices":
         return tools.get_competitor_prices(ctx)
     if name == "get_brent_trend":
         return tools.get_brent_trend(ctx)
+    if name == "get_best_price":
+        return tools.get_best_price(ctx, forecast["probabilities"])
     if name == "check_rules":
         return tools.check_rules(ctx, float(args.get("proposed_price", 0)))
     return {"error": f"unknown tool {name}"}
@@ -200,18 +206,14 @@ def _call_gemini(ctx: data.Context, forecast: dict, style: str, model: str, pati
             tools_called.append(call.name)
             if call.name == "submit_recommendation":
                 return {"submission": args, "tools_called": tools_called, "usage": usage, "model": model}
-            replies.append(types.Part.from_function_response(name=call.name, response=_execute(ctx, call.name, args)))
+            replies.append(types.Part.from_function_response(name=call.name, response=_execute(ctx, call.name, args, forecast)))
         contents.append(types.Content(role="user", parts=replies))
     raise RuntimeError(f"no recommendation after {MAX_TURNS} turns")
 
 
 def fallback_price(ctx: data.Context, forecast: dict) -> float:
-    """Deterministic price: competitors' expected mean tomorrow plus the station's usual gap, within the rules."""
-    facts = tools.get_competitor_prices(ctx)
-    p = forecast["probabilities"]
-    expected_move = 0.015 * (p.get("up", 0) - p.get("down", 0))  # a typical move is about 1.5 cents
-    target = facts["competitor_mean_today"] + expected_move + facts["own_usual_gap_to_competitor_mean_30d"]
-    return tools.clip_to_rules(ctx, target)
+    """Deterministic price: the most profitable price within the rules given the forecast (get_best_price)."""
+    return tools.clip_to_rules(ctx, tools.get_best_price(ctx, forecast["probabilities"])["best_price"]["price"])
 
 
 def recommend(ctx: data.Context, forecast: dict, raw_input: str, *, style: str = "plain",

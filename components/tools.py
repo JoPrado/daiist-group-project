@@ -85,3 +85,38 @@ def clip_to_rules(ctx: data.Context, price: float) -> float:
     """The closest price to `price` that respects the rules (the daily limit wins if the floor is out of reach)."""
     low, high = check_rules(ctx, price)["allowed_range"]
     return round(min(max(price, low), high), 3) if low <= high else round(high, 3)
+
+
+EXPECTED_MOVE_PER_CLASS_EUR = 0.015  # a typical competitor move is about 1.5 cents
+
+
+def get_best_price(ctx: data.Context, probabilities: dict) -> dict:
+    """The most profitable price for tomorrow within the rules, given the forecast (SIMULATED demand model).
+
+    Competitors' prices tomorrow are assumed to be today's prices plus the forecast's expected move,
+    1.5 c x (P(up) - P(down)). Every price in the allowed range (in steps of 0.1 c) is scored with the
+    simulated profit in components/economics.py (fixed cost, 5,000-litre cluster pool, logit split), and the
+    best one is returned. Its value depends on that demand model: see REPORT.md, robustness check.
+    """
+    expected_move = EXPECTED_MOVE_PER_CLASS_EUR * (probabilities.get("up", 0) - probabilities.get("down", 0))
+    comp_expected = [float(x) + expected_move for x in ctx.prices.loc[ctx.date, ctx.competitors]]
+    today_price = float(ctx.prices.loc[ctx.date, ctx.station_id])
+    low, high = check_rules(ctx, today_price)["allowed_range"]
+    if low > high:
+        low = high
+    steps = int(round((high - low) / 0.001))
+    grid = [round(low + i * 0.001, 3) for i in range(steps + 1)]
+    best = max(grid, key=lambda x: economics.simulated_profit(x, comp_expected))
+
+    def scored(x: float) -> dict:
+        return {"price": _r(x), "litres": round(economics.simulated_litres(x, comp_expected)),
+                "margin_eur_l": _r(economics.simulated_margin(x), 4),
+                "profit_eur": _r(economics.simulated_profit(x, comp_expected), 2)}
+
+    return {
+        "expected_competitor_move_eur": _r(expected_move, 4),
+        "expected_competitor_mean_tomorrow": _r(sum(comp_expected) / len(comp_expected), 4),
+        "best_price": scored(best),
+        "if_price_unchanged": scored(today_price),
+        "note": "SIMULATED: assumes competitors move as forecast and drivers split a 5,000-litre pool by price.",
+    }

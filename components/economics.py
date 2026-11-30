@@ -70,3 +70,26 @@ def simulated_litres(price: float, competitor_prices) -> float:
 def simulated_profit(price: float, competitor_prices) -> float:
     """SIMULATED gross profit of one day, in euros."""
     return simulated_margin(price) * simulated_litres(price, competitor_prices)
+
+
+# --- Robustness check: two other demand models, used ONLY to grade prices -------------------------
+# get_best_price chooses prices with the logit model above, so grading it with the same model would be
+# circular. These two models were fixed before we looked at their results, and nothing chooses prices with them.
+# Each station sells 5,000 / 6 litres a day at its reference price.
+#   G1, "drivers compare with the average": reference = competitors' mean; -3 % per cent above, +3 % per cent below
+#       (capped at 1.5x).
+#   G2, "drivers look for the cheapest": reference = the cheapest competitor; -5 % per cent above it, only +1 % per
+#       cent below it (capped at 1.5x).
+GRADER_LITRES = CLUSTER_LITRES_PER_DAY / CLUSTER_SIZE
+
+
+def profit_g1(price: float, competitor_prices) -> float:
+    comps = [float(c) for c in competitor_prices]
+    cents_above = (price - sum(comps) / len(comps)) * 100
+    return simulated_margin(price) * GRADER_LITRES * min(math.exp(-0.03 * cents_above), 1.5)
+
+
+def profit_g2(price: float, competitor_prices) -> float:
+    cents_above = (price - min(float(c) for c in competitor_prices)) * 100
+    multiple = math.exp(-0.05 * cents_above) if cents_above > 0 else min(1 + 0.01 * -cents_above, 1.5)
+    return simulated_margin(price) * GRADER_LITRES * multiple
