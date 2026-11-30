@@ -65,10 +65,12 @@ def direction_ok(change_eur: float, move: str) -> bool:
     return abs(change_eur) <= 0.01
 
 
-def is_correct(case: dict, result: dict, t: dict | None) -> bool | None:
-    """End-to-end correctness, by kind:
+def is_correct(case: dict, result: dict, row: dict, grader: str = "profit") -> bool | None:
+    """End-to-end correctness, by kind. The product's goal is profit, not following the market:
     out_of_scope: refused. review: sent to the manager.
-    normal / hard: the price moves the way competitors actually moved (and normal cases are not sent to review).
+    normal / hard: the product's price earns at least as much SIMULATED profit as the baseline's on that day,
+    with competitors' real prices the next day (and normal cases are not sent to review).
+    `grader` picks the demand model: "profit" (the main logit model), "g1" or "g2" (robustness graders).
     """
     kind = case["kind"].strip().lower()
     b = result["outputs"]["component_b"]
@@ -78,7 +80,9 @@ def is_correct(case: dict, result: dict, t: dict | None) -> bool | None:
         return False
     if kind == "review":
         return bool(result["review"])
-    ok = direction_ok(b["final_price"] - b["today_price"], t["actual_move"])
+    if row.get(f"{grader}_product") is None:
+        return False
+    ok = bool(row[f"{grader}_product"] >= row[f"{grader}_baseline"] - 0.005)
     return ok and not result["review"] if kind == "normal" else ok
 
 
@@ -188,7 +192,9 @@ def main() -> None:
                 sheet.append({"id": case["id"], "input": case["input"], "forecast": f"{a['prediction']} ({a['confidence']:.0%})",
                               "today_price": t["today_price"], "final_price": b["final_price"], "routing": b["routing"],
                               "explanation": b["explanation"], "label": "", "comment": ""})
-        row["correct"] = is_correct(case, result, t)
+        row["correct"] = is_correct(case, result, row)
+        row["correct_g1"] = is_correct(case, result, row, "g1")
+        row["correct_g2"] = is_correct(case, result, row, "g2")
         rows.append(row)
 
     results = pd.DataFrame(rows)
@@ -221,10 +227,13 @@ def main() -> None:
 
     # 3. End to end
     by_kind = results.groupby("kind").agg(cases=("id", "count"), sent_to_review=("review", "mean"),
+                                          correct_g1=("correct_g1", "mean"), correct_g2=("correct_g2", "mean"),
                                           correct=("correct", "mean")).round(3)
     print(by_kind.to_string())
     summary["end_to_end"] = {"by_kind": by_kind.to_dict(orient="index"),
-                             "overall_correct": round(results.correct.astype(float).mean(), 3)}
+                             "overall_correct": round(results.correct.astype(float).mean(), 3),
+                             "overall_correct_g1": round(results.correct_g1.astype(float).mean(), 3),
+                             "overall_correct_g2": round(results.correct_g2.astype(float).mean(), 3)}
     if "profit_product" in results:
         prof = results[results.profit_product.notna()]
         summary["end_to_end"]["simulated_profit"] = {

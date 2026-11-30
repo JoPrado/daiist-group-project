@@ -20,13 +20,15 @@
 the cheapest nearby station if it is cheaper than us, otherwise keep today's price*. A second baseline, *keep
 today's price*, is also reported.
 
-**Why predict competitors.** We cannot change real prices, so the product predicts something we can check on past
-data: whether the station's 5 nearest competitors will move their mean price tomorrow (up / flat / down, ±0.5
-cent). That makes the evaluation honest.
+**Goal: maximise the station's profit, not follow the market.** The product sets the price that earns the most
+tomorrow. To do that it needs to know where the 5 nearest competitors will be: Component A forecasts whether
+their mean price will go up, stay flat or go down (±0.5 cent), which we can check on past data, and Component B
+turns that forecast into the most profitable price within the station's rules. (A first version aimed at
+following the competitors' move; why we changed it is explained in "What we changed and why".)
 
 **Success metrics.** (1) Component A beats the naive forecasts on months it never saw (macro F1). (2) The product's
-price beats the baseline's on SIMULATED daily gross profit without losing volume, on real past days. (3) The
-share of cases sent to the manager stays manageable.
+price earns more SIMULATED daily gross profit than the baseline's on real past days, also when graded with demand
+models the product never uses (G1, G2). (3) The share of cases sent to the manager stays manageable.
 
 **Value in euros (SIMULATED).** Margin gain per day × 365 per station. Volumes are not public, so profit is
 simulated with a deliberately simple model (`components/economics.py`), the same for every station:
@@ -51,7 +53,7 @@ simulated with a deliberately simple model (`components/economics.py`), the same
 flowchart LR
     I["Input: station id + date<br/>(JSON adds what-if shocks)"] --> D["Data context<br/>prices up to today, Brent up to yesterday"]
     D --> A["A · Tabular ML<br/>random forest: competitors' mean price<br/>tomorrow up / flat / down + probability"]
-    A -->|forecast + probabilities| B["B · LLM agent (Gemini 3.5 Flash-Lite)<br/>tools: get_competitor_prices,<br/>get_brent_trend, check_rules<br/>→ submit_recommendation"]
+    A -->|forecast + probabilities| B["B · LLM agent (Gemini 3.5 Flash-Lite)<br/>tools: get_competitor_prices,<br/>get_brent_trend, get_best_price,<br/>check_rules → submit_recommendation"]
     D --> B
     B --> G["Guardrails<br/>price forced inside the rules;<br/>review rule"]
     G --> O["Tomorrow's price · auto / send_to_manager · explanation"]
@@ -66,8 +68,11 @@ days, gaps to the competitors' mean, cheapest and area average, Brent changes, t
 over Brent-based cost and its deviation from its 28-day mean, how many stations moved today, days since the
 station's last change, day of week, tomorrow's holiday/weekend, brand) and predicts the competitors' move with
 class probabilities. **Component B** (`components/agent.py`) receives that forecast. Gemini must call the tools
-(`components/tools.py`) for the facts, propose a price, check it against the rules (cost floor; at most ±5 cents a
-day), and finish with `submit_recommendation` (price, routing, explanation). Function calling is forced on every
+(`components/tools.py`) for the facts, including `get_best_price`, which returns the most profitable price within
+the rules given the forecast (competitors' expected prices tomorrow = today's + 1.5 c × (P(up) − P(down)), each
+candidate price scored with the simulated profit model). The agent uses that price unless the facts give a clear
+reason not to (then it must say why and send the case to the manager), checks it against the rules (cost floor; at
+most ±5 cents a day), and finishes with `submit_recommendation` (price, routing, explanation). Function calling is forced on every
 turn, so the output is always structured. **Guardrails** (`pipeline.py`) then force the price inside the rules
 whatever the agent said, and apply the review rule (Decision). Everything is logged.
 
@@ -101,6 +106,49 @@ warm-up and that filter (3,012 dropped); 16,768 up to 30 Sep 2026 and 1,180 in t
 **No personal data.** Inputs are a public station id and a date; logs hold station ids, dates, public prices,
 model outputs, versions, latency, cost and 👍/👎. Station addresses are business addresses published by the
 ministry. No user identifiers are logged.
+
+## What we changed and why
+
+The first version of the product (agent prompt v1) aimed to **follow the market**: if competitors were expected to
+fall, cut; if they were expected to rise, raise; and keep the station's usual gap to them. It did that well (its
+price moved the way competitors did on 62 % of real days, against 42 % for the baseline), but it earned **less**
+SIMULATED profit than the simple baseline. Looking at the cases showed why: following the market's *direction*
+ignores *where the station already is*.
+
+- `c11`: the station was 6 c above its cheapest neighbour. Competitors stayed flat and v1 kept its price ("right"
+  direction), while the baseline cut 5 c and won back customers (€6.95 more that day).
+- `c19`: the low-cost station was already the cheapest. Competitors fell and v1 cut 1.2 c ("right" direction), which
+  only gave away margin (€3.78 less than the baseline, which kept its price).
+
+A manager cares about profit, not about moving in step with rivals, so we made **profit the goal** and changed the
+following, in this order:
+
+1. **A simpler, sourced profit model** (`components/economics.py`). Before: cost followed Brent daily plus a guessed
+   €0.12/l, and volume fell 3 % per cent above the competitors' *mean* from an assumed 5,000 litres per station.
+   With that curve the best margin is the same whatever competitors charge, so no competitor forecast could ever
+   show value. Now: one fixed cost for every station, calibrated to the CNMC's reported gross margin (€0.29/l), and
+   a station and its 5 neighbours share 5,000 litres a day split by price (logit), so each station's best price
+   depends on its neighbours' prices.
+2. **Daily limit ±5 c instead of ±3 c, for the baseline too.** About 99 % of our stations' real daily moves since
+   2024 are within 5 c (1.1 % of station-days moved more than 3 c). The baseline was not held to any limit before
+   and could cut 8.5 c in a day, which the product could not; now both follow the same rules.
+3. **A profit tool for the agent** (`get_best_price`, prompt v2). Simple rules that close the gap to the neighbours
+   only matched the baseline (€270.2-270.3 a day vs €270.6 on the 26 real days). Choosing the most profitable price
+   given the forecast earned €273.3, +€2.73 a day.
+4. **Grading with models the tool never sees.** The tool chooses prices with the same demand model that scores
+   them, which would be marking its own homework. So every price is also graded with two other demand models, fixed
+   before we looked at their results: **G1**, drivers compare a station with the *average* nearby price (−3 % per cent
+   above it, +3 % below); **G2**, drivers look for the *cheapest* station (−5 % per cent above the cheapest, only +1 %
+   per cent below it). With the tool's price on the 26 real days (computed without Gemini, before the change): G1
+   **+€2.34 a day** vs the baseline (better on 69 % of days); G2 **−€6.42 a day** (better on 23 %). Whether the product
+   beats "match the cheapest" depends on how Madrid drivers choose a station, which only real sales data can tell.
+5. **"Correct" now means profit.** A normal or hard case is correct if the product's price earns at least as much as
+   the baseline's that day (with competitors' real prices the next day). The direction score is still reported,
+   but it is no longer the goal: the profit tool often moves against the competitors' trend on purpose (an
+   expensive station cuts while rivals are flat; a cheap one rises while they fall), so its direction score is
+   lower (31 % in the run without Gemini, vs 62 % for v1).
+
+What did **not** change: Component A, the review rule, the guardrails, the monitoring and the drift demo.
 
 ## Evaluation
 
@@ -180,8 +228,13 @@ out_of_scope** (a station outside our 20, a date without data, Diesel, a non-pri
   baseline: match the cheapest nearby station if cheaper → 1.679.
 - `c28`, review: `{"station": "4527", "date": "2026-11-24", "price_bump": 0.12}`; expected `routing=send_to_manager`.
 
-Correct means: out_of_scope → refused; review → sent to the manager; normal and hard → the price moves the way
-competitors actually moved (up → raise, down → lower, flat → within 1 c), and normal cases are not sent to review.
+Correct means: out_of_scope → refused; review → sent to the manager; normal and hard → the product's price earns
+at least as much SIMULATED profit as the baseline's that day (competitors' real prices the next day), and normal
+cases are not sent to review. The same check is repeated with the G1 and G2 graders.
+
+`TEAM: replace the table below with the v2 run (eval/summary.json → end_to_end.by_kind, columns correct,
+correct_g1, correct_g2). The table below is v1 (follow the market), where "correct" meant the price moved the way
+competitors did.`
 
 | Kind | Cases | Sent to review | Correct |
 |---|---|---|---|
@@ -194,13 +247,19 @@ competitors actually moved (up → raise, down → lower, flat → within 1 c), 
 With v1 the same cases scored 67 %; most of the drop comes from v2's lower confidence sending more normal cases to
 the manager (63 % vs 25 %), not from worse prices (see Failures).
 
-**Against the baseline** (26 real days; shocked inputs have no real "tomorrow"):
+**Against the baseline** (26 real days; shocked inputs have no real "tomorrow"). SIMULATED gross profit per station
+per day, in €:
 
-| | Product | Baseline: match cheapest if cheaper | Keep today's price |
-|---|---|---|---|
-| Price moved the way competitors did | **62 %** | 42 % | n/a |
-| SIMULATED gross profit per day (€) | 269.11 | **270.58** | 268.30 |
-| Days the product earns more / less / the same as the baseline | 15 % / 42 % / 42 % | | |
+| Demand model used to grade | Product v2 (maximise profit) | Product v1 (follow the market) | Baseline: match cheapest if cheaper | Keep today's price |
+|---|---|---|---|---|
+| Main (logit pool; the model the tool uses) | `TEAM` | 269.11 | 270.58 | 268.30 |
+| G1: drivers compare with the average | `TEAM` | 271.05 | 273.05 | 269.96 |
+| G2: drivers look for the cheapest | `TEAM` | 229.87 | 238.42 | 227.13 |
+| Price moved the way competitors did | `TEAM` | 62 % | 42 % | n/a |
+
+`TEAM: v2 figures from eval/summary.json → end_to_end.simulated_profit (mean_eur_per_day_product,
+robustness.g1/g2.product, direction_correct_product). Without Gemini (the tool's price used directly) they were
+273.31 / 275.39 / 232.01 / 31 %.`
 
 Both the product and the baseline follow the same rules: never below the cost floor and at most ±5 cents a day.
 The limit was 3 cents; we raised it to 5 because about 99 % of our 20 stations' real daily moves since 2024 are
@@ -209,9 +268,10 @@ it could cut by up to 8.5 cents in one day, which the product could not). The ag
 the cached ones from the 3-cent version; all of them stay within 3 cents, so they are valid under the new limit,
 but the agent might use the extra room in a live re-run.
 
-SIMULATED value: −€1.47 per station per day against the baseline (−€537 a year), +€0.81 per day against keeping
-today's price. The differences are small (under 1 % of daily profit): the product moves the price the right way
-more often, but by small amounts, and the baseline's undercutting wins a little extra volume. `TEAM: interpret.`
+SIMULATED value: `TEAM: product_minus_baseline_eur_per_day and value_eur_per_year_one_station from the v2 run`.
+For v1 it was −€1.47 per station per day against the baseline (−€537 a year). The main model is the one the tool
+optimises, so its figure flatters the product; G1 and G2 are the fairer test, and they disagree, see "What we
+changed and why". `TEAM: interpret.`
 
 **LLM judge.** Rubric (`components/judge.py`): an explanation is good only if it is consistent with the final price
 and routing, every number in it appears in the facts the agent had, it gives at least one real reason, and a
@@ -290,6 +350,9 @@ Normal: quiet. Shifted: alert on 4 of 5 features.
 
 ## Failures
 
+`TEAM: redo this section with the v2 run (cases where the product earned less than the baseline). The table below
+is v1, where a failure meant the price moved the wrong way.`
+
 15 of 33 cases failed, all normal or hard:
 
 | Cause | Where | Cases |
@@ -326,8 +389,12 @@ Oct-Nov test, so this relies on the agent staying cautious. Minor: in c29 the re
   those sent automatically 74 % of the time. Even at 0.5 one station's manager reviews less than one case a day,
   less than today's baseline, where someone checks nearby prices by hand every evening.
 - Component A ties the naive "repeat today's move" rule on macro F1 (0.46 vs 0.47 on Oct-Nov).
-- SIMULATED profit: −€1.47/day vs the baseline, +€0.81/day vs keeping today's price (under 1 % of daily profit).
-- Price direction: right on 62 % of real days vs 42 % for the baseline.
+- SIMULATED profit (v2, maximise profit): `TEAM` vs the baseline under the main model; under the graders it never
+  sees, `TEAM` (G1, drivers compare with the average) and `TEAM` (G2, drivers look for the cheapest). Without
+  Gemini the tool's price gave +€2.73, +€2.34 and −€6.42 a day. v1 (follow the market): −€1.47 a day.
+- Which grader is closer to reality decides whether the product beats "match the cheapest". A pilot with one
+  station's real daily litres would settle it and estimate drivers' price sensitivity directly.
+- Price direction is no longer the goal: v1 was right on 62 % of real days (baseline 42 %); v2 `TEAM`.
 - All 6 review cases (real and simulated shocks) and all 4 out-of-scope cases handled correctly.
 
 ## Bonus: reinforcement learning
