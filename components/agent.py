@@ -83,7 +83,7 @@ FUNCTIONS = [
      "parameters": {"type": "object", "properties": {}}},
     {"name": "check_rules",
      "description": "Checks a proposed price for tomorrow against the rules: not below the cost floor, and at most "
-                    "3 cents above or below today's price. Returns violations and the allowed range.",
+                    "5 cents above or below today's price. Returns violations and the allowed range.",
      "parameters": {"type": "object", "properties": {
          "proposed_price": {"type": "number", "description": "Proposed pump price for tomorrow, EUR/litre, tax included."}},
          "required": ["proposed_price"]}},

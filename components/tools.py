@@ -61,7 +61,7 @@ def get_brent_trend(ctx: data.Context) -> dict:
 
 
 def check_rules(ctx: data.Context, proposed_price: float) -> dict:
-    """Does a proposed price for tomorrow respect the station's rules (cost floor, max ±3 cents a day)?"""
+    """Does a proposed price for tomorrow respect the station's rules (cost floor, max ±5 cents a day)?"""
     today_price = float(ctx.prices.loc[ctx.date, ctx.station_id])
     brent = float(ctx.market["brent_eur_l"].loc[: ctx.date - pd.Timedelta(days=1)].iloc[-1])
     floor = economics.price_floor(brent)

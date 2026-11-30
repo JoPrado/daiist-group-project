@@ -66,7 +66,7 @@ days, gaps to the competitors' mean, cheapest and area average, Brent changes, t
 over Brent-based cost and its deviation from its 28-day mean, how many stations moved today, days since the
 station's last change, day of week, tomorrow's holiday/weekend, brand) and predicts the competitors' move with
 class probabilities. **Component B** (`components/agent.py`) receives that forecast. Gemini must call the tools
-(`components/tools.py`) for the facts, propose a price, check it against the rules (cost floor; at most ±3 cents a
+(`components/tools.py`) for the facts, propose a price, check it against the rules (cost floor; at most ±5 cents a
 day), and finish with `submit_recommendation` (price, routing, explanation). Function calling is forced on every
 turn, so the output is always structured. **Guardrails** (`pipeline.py`) then force the price inside the rules
 whatever the agent said, and apply the review rule (Decision). Everything is logged.
@@ -199,10 +199,17 @@ the manager (63 % vs 25 %), not from worse prices (see Failures).
 | | Product | Baseline: match cheapest if cheaper | Keep today's price |
 |---|---|---|---|
 | Price moved the way competitors did | **62 %** | 42 % | n/a |
-| SIMULATED gross profit per day (€) | 269.11 | **270.91** | 268.30 |
+| SIMULATED gross profit per day (€) | 269.11 | **270.58** | 268.30 |
 | Days the product earns more / less / the same as the baseline | 15 % / 42 % / 42 % | | |
 
-SIMULATED value: −€1.80 per station per day against the baseline (−€657 a year), +€0.81 per day against keeping
+Both the product and the baseline follow the same rules: never below the cost floor and at most ±5 cents a day.
+The limit was 3 cents; we raised it to 5 because about 99 % of our 20 stations' real daily moves since 2024 are
+within 5 cents (1.1 % of station-days moved more than 3 cents), and the baseline is now held to it too (before,
+it could cut by up to 8.5 cents in one day, which the product could not). The agent's answers in this run are
+the cached ones from the 3-cent version; all of them stay within 3 cents, so they are valid under the new limit,
+but the agent might use the extra room in a live re-run.
+
+SIMULATED value: −€1.47 per station per day against the baseline (−€537 a year), +€0.81 per day against keeping
 today's price. The differences are small (under 1 % of daily profit): the product moves the price the right way
 more often, but by small amounts, and the baseline's undercutting wins a little extra volume. `TEAM: interpret.`
 
@@ -319,7 +326,7 @@ Oct-Nov test, so this relies on the agent staying cautious. Minor: in c29 the re
   those sent automatically 74 % of the time. Even at 0.5 one station's manager reviews less than one case a day,
   less than today's baseline, where someone checks nearby prices by hand every evening.
 - Component A ties the naive "repeat today's move" rule on macro F1 (0.46 vs 0.47 on Oct-Nov).
-- SIMULATED profit: −€1.80/day vs the baseline, +€0.81/day vs keeping today's price (under 1 % of daily profit).
+- SIMULATED profit: −€1.47/day vs the baseline, +€0.81/day vs keeping today's price (under 1 % of daily profit).
 - Price direction: right on 62 % of real days vs 42 % for the baseline.
 - All 6 review cases (real and simulated shocks) and all 4 out-of-scope cases handled correctly.
 

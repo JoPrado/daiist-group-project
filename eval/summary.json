@@ -56,14 +56,14 @@
     "simulated_profit": {
       "cases": 26,
       "mean_eur_per_day_product": 269.11,
-      "mean_eur_per_day_baseline": 270.91,
+      "mean_eur_per_day_baseline": 270.58,
       "mean_eur_per_day_keep_today": 268.3,
-      "product_minus_baseline_eur_per_day": -1.8,
+      "product_minus_baseline_eur_per_day": -1.47,
       "product_beats_baseline_share": 0.154,
       "direction_correct_product": 0.615,
       "direction_correct_baseline": 0.423,
       "note": "SIMULATED: demand model and cost assumptions in components/economics.py",
-      "value_eur_per_year_one_station": -657
+      "value_eur_per_year_one_station": -537
     }
   },
   "judge": {
@@ -78,7 +78,7 @@
     "mean_cost_eur": 0.001279,
     "median_agent_latency_s": 1.95,
     "p90_agent_latency_s": 2.21,
-    "median_component_a_latency_s": 0.059,
+    "median_component_a_latency_s": 0.064,
     "cost_per_month_eur_one_station_daily": 0.0384,
     "cost_per_month_eur_20_stations_daily": 0.768,
     "note": "paid-tier list price; the free tier costs 0"

@@ -157,7 +157,8 @@ def main() -> None:
             ctx = data.context(case["input"])
             t = truth(ctx)
             real = not ctx.shocks
-            baseline = min(t["today_price"], t["cheapest_today"])
+            # the baseline follows the same rules as the product (cost floor, daily limit)
+            baseline = tools.clip_to_rules(ctx, min(t["today_price"], t["cheapest_today"]))
             row |= {
                 "prediction": a["prediction"], "confidence": a["confidence"], "actual_move": t["actual_move"] if real else None,
                 "forecast_correct": (a["prediction"] == t["actual_move"]) if real else None,

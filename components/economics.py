@@ -18,10 +18,10 @@ REFINING_LOGISTICS_EUR_L = 0.12
 MIN_MARGIN_EUR_L = 0.03       # the station never sells below cost + this (pre-tax, per litre)
 
 # --- Pricing rules the agent must respect ------------------------------------------------------
-MAX_DAILY_CHANGE_EUR = 0.03   # at most ±3 cents per day
+MAX_DAILY_CHANGE_EUR = 0.05   # at most ±5 cents per day (about 99 % of real daily moves since 2024 are within this)
 
 # --- Simulated demand and profit (evaluation only) ----------------------------------------------
-# The rules above (cost floor, ±3 c a day) are what the agent and the guardrails use; they follow Brent.
+# The rules above (cost floor, ±5 c a day) are what the agent and the guardrails use; they follow Brent.
 # The SIMULATED profit below is a deliberately simple model used only to compare pricing policies:
 #
 # 1. One fixed cost per litre, the same for every station and every day:
