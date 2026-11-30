@@ -25,7 +25,8 @@
     "in_scope_cases": 29,
     "structured_output_ok": 1.0,
     "called_all_three_tools": 1.0,
-    "mean_tool_calls": 4.0,
+    "mean_tool_calls": 5.0,
+    "called_get_best_price": 1.0,
     "price_broke_a_rule_before_guardrail": 0.0,
     "agent_asked_for_review": 0.0
   },
@@ -34,53 +35,83 @@
       "hard": {
         "cases": 7,
         "sent_to_review": 0.714,
-        "correct": 0.429
+        "correct_g1": 0.714,
+        "correct_g2": 0.571,
+        "correct": 1.0
       },
       "normal": {
         "cases": 16,
         "sent_to_review": 0.625,
-        "correct": 0.312
+        "correct_g1": 0.312,
+        "correct_g2": 0.188,
+        "correct": 0.375
       },
       "out_of_scope": {
         "cases": 4,
         "sent_to_review": 0.0,
+        "correct_g1": 1.0,
+        "correct_g2": 1.0,
         "correct": 1.0
       },
       "review": {
         "cases": 6,
         "sent_to_review": 1.0,
+        "correct_g1": 1.0,
+        "correct_g2": 1.0,
         "correct": 1.0
       }
     },
-    "overall_correct": 0.545,
+    "overall_correct": 0.697,
+    "overall_correct_g1": 0.606,
+    "overall_correct_g2": 0.515,
     "simulated_profit": {
       "cases": 26,
-      "mean_eur_per_day_product": 269.11,
+      "mean_eur_per_day_product": 273.31,
       "mean_eur_per_day_baseline": 270.58,
       "mean_eur_per_day_keep_today": 268.3,
-      "product_minus_baseline_eur_per_day": -1.47,
-      "product_beats_baseline_share": 0.154,
-      "direction_correct_product": 0.615,
+      "product_minus_baseline_eur_per_day": 2.73,
+      "product_beats_baseline_share": 0.846,
+      "direction_correct_product": 0.308,
       "direction_correct_baseline": 0.423,
       "note": "SIMULATED: demand model and cost assumptions in components/economics.py",
-      "value_eur_per_year_one_station": -537
+      "value_eur_per_year_one_station": 996,
+      "robustness": {
+        "g1": {
+          "model": "G1: drivers compare with the average",
+          "product": 275.39,
+          "baseline": 273.05,
+          "keep_today": 269.96,
+          "product_minus_baseline": 2.34,
+          "product_beats_baseline_share": 0.692,
+          "baseline_beats_product_share": 0.154
+        },
+        "g2": {
+          "model": "G2: drivers look for the cheapest",
+          "product": 232.01,
+          "baseline": 238.42,
+          "keep_today": 227.13,
+          "product_minus_baseline": -6.42,
+          "product_beats_baseline_share": 0.231,
+          "baseline_beats_product_share": 0.615
+        }
+      }
     }
   },
   "judge": {
     "model": "gemini-3.1-flash-lite",
     "judged": 29,
-    "share_good": 0.966,
+    "share_good": 0.586,
     "planted_errors_caught": 1.0,
     "planted_errors": 10
   },
   "cost": {
-    "mean_tokens": 3712,
-    "mean_cost_eur": 0.001279,
-    "median_agent_latency_s": 1.95,
-    "p90_agent_latency_s": 2.21,
-    "median_component_a_latency_s": 0.064,
-    "cost_per_month_eur_one_station_daily": 0.0384,
-    "cost_per_month_eur_20_stations_daily": 0.768,
+    "mean_tokens": 4342,
+    "mean_cost_eur": 0.001456,
+    "median_agent_latency_s": 1.93,
+    "p90_agent_latency_s": 2.2,
+    "median_component_a_latency_s": 0.034,
+    "cost_per_month_eur_one_station_daily": 0.0437,
+    "cost_per_month_eur_20_stations_daily": 0.874,
     "note": "paid-tier list price; the free tier costs 0"
   },
   "review_load": {

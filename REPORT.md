@@ -134,19 +134,21 @@ following, in this order:
    and could cut 8.5 c in a day, which the product could not; now both follow the same rules.
 3. **A profit tool for the agent** (`get_best_price`, prompt v2). Simple rules that close the gap to the neighbours
    only matched the baseline (€270.2-270.3 a day vs €270.6 on the 26 real days). Choosing the most profitable price
-   given the forecast earned €273.3, +€2.73 a day.
+   given the forecast earned €273.3, +€2.73 a day. The live run with Gemini (agent v2) gives the same figures,
+   €273.31 and +€2.73 a day: the agent submitted the tool's price in every case.
 4. **Grading with models the tool never sees.** The tool chooses prices with the same demand model that scores
    them, which would be marking its own homework. So every price is also graded with two other demand models, fixed
    before we looked at their results: **G1**, drivers compare a station with the *average* nearby price (−3 % per cent
    above it, +3 % below); **G2**, drivers look for the *cheapest* station (−5 % per cent above the cheapest, only +1 %
    per cent below it). With the tool's price on the 26 real days (computed without Gemini, before the change): G1
-   **+€2.34 a day** vs the baseline (better on 69 % of days); G2 **−€6.42 a day** (better on 23 %). Whether the product
+   **+€2.34 a day** vs the baseline (better on 69 % of days); G2 **−€6.42 a day** (better on 23 %). The live run
+   with Gemini did not change them: G1 +€2.34 (better on 69 %), G2 −€6.42 (better on 23 %). Whether the product
    beats "match the cheapest" depends on how Madrid drivers choose a station, which only real sales data can tell.
 5. **"Correct" now means profit.** A normal or hard case is correct if the product's price earns at least as much as
    the baseline's that day (with competitors' real prices the next day). The direction score is still reported,
    but it is no longer the goal: the profit tool often moves against the competitors' trend on purpose (an
    expensive station cuts while rivals are flat; a cheap one rises while they fall), so its direction score is
-   lower (31 % in the run without Gemini, vs 62 % for v1).
+   lower (31 % in the run without Gemini and also 31 % in the live run with Gemini, vs 62 % for v1).
 
 What did **not** change: Component A, the review rule, the guardrails, the monitoring and the drift demo.
 
@@ -211,9 +213,9 @@ test results above when we settled on leaf 20, and November had been looked at w
 not fully untouched for that one choice.
 
 **Component B: pricing agent** (29 in-scope cases, `eval/summary.json → component_b`): structured output
-100 %; called all three tools 100 % (mean 4.0 function calls including the submission); proposed a price that
-broke a rule 0 % (so the guardrail never had to act); asked for review itself 0 %. Explanations: see the judge
-below.
+100 %; called all three fact tools 100 %; called `get_best_price` 100 % (mean 5.0 function calls including the
+submission); proposed a price that broke a rule 0 % (so the guardrail never had to act); asked for review itself
+0 %. Explanations: see the judge below.
 
 ### End to end
 
@@ -232,34 +234,26 @@ Correct means: out_of_scope → refused; review → sent to the manager; normal 
 at least as much SIMULATED profit as the baseline's that day (competitors' real prices the next day), and normal
 cases are not sent to review. The same check is repeated with the G1 and G2 graders.
 
-`TEAM: replace the table below with the v2 run (eval/summary.json → end_to_end.by_kind, columns correct,
-correct_g1, correct_g2). The table below is v1 (follow the market), where "correct" meant the price moved the way
-competitors did.`
+| Kind | Cases | Sent to review | Correct (main model) | Correct (G1) | Correct (G2) |
+|---|---|---|---|---|---|
+| normal | 16 | 63 % | 38 % (6/16) | 31 % (5/16) | 19 % (3/16) |
+| hard | 7 | 71 % | 100 % (7/7) | 71 % (5/7) | 57 % (4/7) |
+| review | 6 | 100 % | 100 % | 100 % | 100 % |
+| out_of_scope | 4 | 0 % (refused) | 100 % | 100 % | 100 % |
+| **all** | 33 | | **70 %** (23/33) | 61 % (20/33) | 52 % (17/33) |
 
-| Kind | Cases | Sent to review | Correct |
-|---|---|---|---|
-| normal | 16 | 63 % | 31 % |
-| hard | 7 | 71 % | 43 % |
-| review | 6 | 100 % | 100 % |
-| out_of_scope | 4 | 0 % (refused) | 100 % |
-| **all** | 33 | | 55 % |
-
-With v1 the same cases scored 67 %; most of the drop comes from v2's lower confidence sending more normal cases to
-the manager (63 % vs 25 %), not from worse prices (see Failures).
+v1 (follow the market) scored 55 % on the same cases under the old definition, where "correct" meant the price
+moved the way competitors did.
 
 **Against the baseline** (26 real days; shocked inputs have no real "tomorrow"). SIMULATED gross profit per station
 per day, in €:
 
 | Demand model used to grade | Product v2 (maximise profit) | Product v1 (follow the market) | Baseline: match cheapest if cheaper | Keep today's price |
 |---|---|---|---|---|
-| Main (logit pool; the model the tool uses) | `TEAM` | 269.11 | 270.58 | 268.30 |
-| G1: drivers compare with the average | `TEAM` | 271.05 | 273.05 | 269.96 |
-| G2: drivers look for the cheapest | `TEAM` | 229.87 | 238.42 | 227.13 |
-| Price moved the way competitors did | `TEAM` | 62 % | 42 % | n/a |
-
-`TEAM: v2 figures from eval/summary.json → end_to_end.simulated_profit (mean_eur_per_day_product,
-robustness.g1/g2.product, direction_correct_product). Without Gemini (the tool's price used directly) they were
-273.31 / 275.39 / 232.01 / 31 %.`
+| Main (logit pool; the model the tool uses) | **273.31** | 269.11 | 270.58 | 268.30 |
+| G1: drivers compare with the average | **275.39** | 271.05 | 273.05 | 269.96 |
+| G2: drivers look for the cheapest | 232.01 | 229.87 | **238.42** | 227.13 |
+| Price moved the way competitors did | 31 % | **62 %** | 42 % | n/a |
 
 Both the product and the baseline follow the same rules: never below the cost floor and at most ±5 cents a day.
 The limit was 3 cents; we raised it to 5 because about 99 % of our 20 stations' real daily moves since 2024 are
@@ -268,9 +262,10 @@ it could cut by up to 8.5 cents in one day, which the product could not). The ag
 the cached ones from the 3-cent version; all of them stay within 3 cents, so they are valid under the new limit,
 but the agent might use the extra room in a live re-run.
 
-SIMULATED value: `TEAM: product_minus_baseline_eur_per_day and value_eur_per_year_one_station from the v2 run`.
-For v1 it was −€1.47 per station per day against the baseline (−€537 a year). The main model is the one the tool
-optimises, so its figure flatters the product; G1 and G2 are the fairer test, and they disagree, see "What we
+SIMULATED value: **+€2.73 per station per day** against the baseline under the main model (**+€996 a year**); the
+product earns more on 85 % of the 26 days and less on none. Under G1: +€2.34 a day (the product earns more on 69 %
+of days, less on 15 %). Under G2: −€6.42 a day (more on 23 % of days, less on 62 %). For v1 it was −€1.47 per
+station per day against the baseline (−€537 a year). The main model is the one the tool optimises, so its figure flatters the product; G1 and G2 are the fairer test, and they disagree, see "What we
 changed and why". `TEAM: interpret.`
 
 **LLM judge.** Rubric (`components/judge.py`): an explanation is good only if it is consistent with the final price
@@ -287,13 +282,13 @@ Per in-scope request (29 cases, `eval/summary.json → cost`):
 
 | | Tokens | € (paid-tier list price) | Seconds |
 |---|---|---|---|
-| Component A (random forest) | 0 | 0 | 0.02 |
-| Component B (agent, ~4 Gemini calls) | 3,712 | 0.00128 | 1.95 median, 2.21 p90 |
-| **Total** | 3,712 | **0.00128** | 2.6 end to end on Render (warm, measured with v1) |
+| Component A (random forest) | 0 | 0 | 0.03 |
+| Component B (agent, ~5 Gemini calls) | 4,342 | 0.00146 | 1.93 median, 2.20 p90 |
+| **Total** | 4,342 | **0.00146** | 2.6 end to end on Render (warm, measured with v1) |
 
 Prices: gemini-3.5-flash-lite at $0.30 / $2.50 per million input / output tokens (30 Nov 2026), $1.10 per €. On the
 free tier the cost is €0. At the business case's volume (one recommendation per station per day): €0.04 a month
-for one station, €0.77 a month for all 20. The LLM judge adds ~860 tokens per judged explanation (evaluation only).
+for one station, €0.87 a month for all 20. The LLM judge adds ~860 tokens per judged explanation (evaluation only).
 On Render's free plan the first request after the app wakes up takes ~25 s (loading the model and the Gemini SDK);
 later requests take ~2.6 s end to end (measured on the deployed app, 30 Nov).
 
@@ -350,21 +345,28 @@ Normal: quiet. Shifted: alert on 4 of 5 features.
 
 ## Failures
 
-`TEAM: redo this section with the v2 run (cases where the product earned less than the baseline). The table below
-is v1, where a failure meant the price moved the wrong way.`
-
-15 of 33 cases failed, all normal or hard:
+A failure is a normal or hard case where the product earned less than the baseline (main model), or a normal
+case sent to review. 10 of 33 cases failed, all normal, all for one cause:
 
 | Cause | Where | Cases |
 |---|---|---|
-| Price direction was right, but the forecast's confidence was below 0.5, so a normal case went to the manager | review rule on A's confidence | 6: c06, c07, c08, c10, c12, c16 |
-| Component A was wrong and the agent followed it: "flat" when competitors fell (c03, c04, c09), or "up" when they fell (c13, c20, c23) | A (passed on faithfully by the hand-off) | 6 |
-| A predicted "down" correctly, but the agent kept the price | B (did not act on a correct forecast) | 3: c01, c18, c21 |
+| The forecast's confidence was below 0.5, so a normal case went to the manager. In all 10 the price itself earned at least as much as the baseline (more in 9, the same in c16). | review rule on A's confidence | 10: c01, c03, c04, c06, c07, c08, c09, c10, c12, c16 |
+| The agent departed from `get_best_price` | B | none: in all 29 in-scope cases the agent submitted the tool's price |
+| The product earned less than the baseline (main model) | | none of the 23 normal and hard cases (more on 20, the same on c11, c14, c16) |
 
-New with v2: three false "up" forecasts (c13, c20, c23). In all three the agent kept today's price rather than
-raising it, so a wrong "up" did not turn into a price rise; but the model makes 218 wrong "up" calls on the
-Oct-Nov test, so this relies on the agent staying cautious. Minor: in c29 the review reason reads "confidence 50 %
-< 50 %" because 0.497 is rounded for display.
+**The forecast was wrong in 10 normal and hard cases, but no case lost money because of it** under the main model:
+"flat" when competitors fell (c03, c04, c09), "down" when they stayed flat (c06), "up" when they stayed flat (c07,
+c22) or fell (c13, c20, c23), "flat" when they fell (c19). The expected competitor prices were off in these
+cases, but only by a little: the tool moves them by 1.5 c × (P(up) − P(down)), so less than 1.5 c. Five of these
+(c03, c04, c06, c07, c09) are among the 10 failures above, because the same low confidence sent them to review.
+
+**Under the graders the tool never sees, the product loses more often.** G1 (drivers compare with the average):
+the product earned less than the baseline in 4 normal or hard cases (c08, c15, c18, c21). G2 (drivers look for the
+cheapest): in 15 (c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c12, c15, c20, c22, c23). In 8 of these 15
+(c03, c04, c07, c09, c10, c20, c22, c23) the product raised its price while the baseline kept or cut it; G2
+punishes any price above the cheapest competitor.
+
+Minor: in c29 the review reason reads "confidence 50 % < 50 %" because 0.497 is rounded for display.
 `TEAM: what you would fix first.`
 
 ## Decision
@@ -389,12 +391,13 @@ Oct-Nov test, so this relies on the agent staying cautious. Minor: in c29 the re
   those sent automatically 74 % of the time. Even at 0.5 one station's manager reviews less than one case a day,
   less than today's baseline, where someone checks nearby prices by hand every evening.
 - Component A ties the naive "repeat today's move" rule on macro F1 (0.46 vs 0.47 on Oct-Nov).
-- SIMULATED profit (v2, maximise profit): `TEAM` vs the baseline under the main model; under the graders it never
-  sees, `TEAM` (G1, drivers compare with the average) and `TEAM` (G2, drivers look for the cheapest). Without
-  Gemini the tool's price gave +€2.73, +€2.34 and −€6.42 a day. v1 (follow the market): −€1.47 a day.
+- SIMULATED profit (v2, maximise profit): +€2.73 a day vs the baseline under the main model; under the graders it
+  never sees, +€2.34 a day (G1, drivers compare with the average) and −€6.42 a day (G2, drivers look for the
+  cheapest). The same as without Gemini, because the agent always used the tool's price. v1 (follow the market):
+  −€1.47 a day.
 - Which grader is closer to reality decides whether the product beats "match the cheapest". A pilot with one
   station's real daily litres would settle it and estimate drivers' price sensitivity directly.
-- Price direction is no longer the goal: v1 was right on 62 % of real days (baseline 42 %); v2 `TEAM`.
+- Price direction is no longer the goal: v1 was right on 62 % of real days (baseline 42 %); v2 on 31 %.
 - All 6 review cases (real and simulated shocks) and all 4 out-of-scope cases handled correctly.
 
 ## Bonus: reinforcement learning
