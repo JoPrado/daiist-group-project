@@ -20,18 +20,28 @@ MIN_MARGIN_EUR_L = 0.03       # the station never sells below cost + this (pre-t
 # --- Pricing rules the agent must respect ------------------------------------------------------
 MAX_DAILY_CHANGE_EUR = 0.03   # at most ±3 cents per day
 
-# --- Simulated demand ------------------------------------------------------------------------------
-BASE_LITRES_PER_DAY = 5000    # a central-Madrid station priced exactly at its competitors' mean
-# Each cent above the competitors' mean loses 3% of volume (and each cent below gains 3%).
-# Calibration: with profit = margin x exp(-k x gap), the best margin is 1 / (1.21 k) per litre before tax.
-# k = 3 per cent gives 0.275 €/l, close to the competitors' mean pre-tax margin over Brent-based cost
-# in our data (about 0.29 €/l), i.e. we assume the local market is roughly in equilibrium.
-VOLUME_LOSS_PER_CENT = 0.03
-MAX_VOLUME_MULTIPLE = 1.5     # cap: undercutting cannot more than 1.5x volume
+# --- Simulated demand and profit (evaluation only) ----------------------------------------------
+# The rules above (cost floor, ±3 c a day) are what the agent and the guardrails use; they follow Brent.
+# The SIMULATED profit below is a deliberately simple model used only to compare pricing policies:
+#
+# 1. One fixed cost per litre, the same for every station and every day:
+#    the mean Brent price Jan-Sep 2026 (€0.506/l, data/market.csv) + an operating cost of €0.112/l.
+#    The operating cost is set so that, at our 20 stations' mean pump price over Jan-Sep 2026, the pre-tax
+#    margin equals €0.29/l, the typical gross margin on Gasolina 95 reported by the CNMC
+#    (Boletín de distribución de carburantes, 2025: 27-31 c€/l a month in Península y Baleares).
+# 2. A station and its 5 nearest competitors (a cluster) share 5,000 litres a day.
+#    Each station's share follows a logit: exp(-beta * price) / sum over the 6 stations.
+#    beta = 3.4 per euro: pricing 1 c above the other 5 loses about 3 % of the station's customers. It is the
+#    value at which a €0.29/l margin is profit-maximising for 6 identical stations: 1 / (1.21 * 0.29 * 5/6).
+REFERENCE_MARGIN_EUR_L = 0.29
+FIXED_COST_EUR_L = 0.506 + 0.112      # mean Brent Jan-Sep 2026 + operating cost
+CLUSTER_SIZE = 6
+CLUSTER_LITRES_PER_DAY = 5000
+PRICE_SENSITIVITY_PER_EUR = 3.4
 
 
 def unit_cost(brent_eur_l: float) -> float:
-    """Pre-tax cost of one litre."""
+    """Pre-tax cost of one litre, following Brent (used by the pricing rules)."""
     return brent_eur_l + REFINING_LOGISTICS_EUR_L
 
 
@@ -41,17 +51,22 @@ def price_floor(brent_eur_l: float) -> float:
 
 
 def margin_per_litre(price: float, brent_eur_l: float) -> float:
-    """Pre-tax gross margin of one litre sold at `price` (pump price, tax included)."""
+    """Pre-tax gross margin of one litre sold at `price` over the Brent-based cost (used by the rules)."""
     return price / (1 + VAT) - FUEL_TAX_EUR_L - unit_cost(brent_eur_l)
 
 
-def simulated_litres(price: float, competitor_mean: float) -> float:
-    """SIMULATED daily volume: falls exponentially as the price goes above the competitors' mean."""
-    cents_above = (price - competitor_mean) * 100
-    multiple = math.exp(-VOLUME_LOSS_PER_CENT * cents_above)
-    return BASE_LITRES_PER_DAY * min(multiple, MAX_VOLUME_MULTIPLE)
+def simulated_margin(price: float) -> float:
+    """SIMULATED pre-tax margin of one litre over the fixed cost."""
+    return price / (1 + VAT) - FUEL_TAX_EUR_L - FIXED_COST_EUR_L
 
 
-def simulated_profit(price: float, competitor_mean: float, brent_eur_l: float) -> float:
+def simulated_litres(price: float, competitor_prices) -> float:
+    """SIMULATED daily litres: the station's logit share of its cluster's 5,000 litres."""
+    own = math.exp(-PRICE_SENSITIVITY_PER_EUR * price)
+    others = sum(math.exp(-PRICE_SENSITIVITY_PER_EUR * float(c)) for c in competitor_prices)
+    return CLUSTER_LITRES_PER_DAY * own / (own + others)
+
+
+def simulated_profit(price: float, competitor_prices) -> float:
     """SIMULATED gross profit of one day, in euros."""
-    return margin_per_litre(price, brent_eur_l) * simulated_litres(price, competitor_mean)
+    return simulated_margin(price) * simulated_litres(price, competitor_prices)

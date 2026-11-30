@@ -28,12 +28,20 @@ cent). That makes the evaluation honest.
 price beats the baseline's on SIMULATED daily gross profit without losing volume, on real past days. (3) The
 share of cases sent to the manager stays manageable.
 
-**Value in euros (SIMULATED).** Margin gain per day × 365 per station. Volumes are not public, so demand is
-simulated (`components/economics.py`): 5,000 litres/day at the competitors' mean price, −3 % volume per cent
-above it (+3 % per cent below, capped at 1.5×). Cost per litre = Brent in EUR/litre + €0.12 (refining,
-blending, logistics), plus fuel tax (€0.47269/l) and VAT (21 %). The 3 %/cent elasticity is the value at which
-the competitors' observed mean margin (~€0.29/l) is profit-maximising, i.e. we assume the local market is
-roughly in equilibrium. `TEAM: value figure from eval/summary.json → end_to_end.simulated_profit`.
+**Value in euros (SIMULATED).** Margin gain per day × 365 per station. Volumes are not public, so profit is
+simulated with a deliberately simple model (`components/economics.py`), the same for every station:
+
+- **Cost:** one fixed cost per litre for all stations and days: the mean Brent price Jan-Sep 2026 (€0.506/l)
+  plus an operating cost of €0.112/l, i.e. €0.618/l before tax. The operating cost is set so that, at our
+  stations' mean pump price over Jan-Sep 2026, the pre-tax margin is **€0.29/l**, the typical monthly gross
+  margin on Gasolina 95 reported by the CNMC for 2025 (27-31 c€/l, Península y Baleares). Margin = pump price
+  / 1.21 (VAT) − fuel tax (€0.47269/l) − €0.618.
+- **Volume:** each station and its 5 nearest competitors (a cluster) share **5,000 litres a day**, split by
+  price with a logit: share = exp(−3.4 × price) / the same sum over the 6 stations. Equal prices give each
+  station 1/6; pricing 1 c above the other five loses about 3 % of its customers. 3.4 per euro is the value at
+  which a €0.29/l margin is profit-maximising for 6 identical stations (1 / (1.21 × 0.29 × 5/6)).
+
+`TEAM: value figure from eval/summary.json → end_to_end.simulated_profit`.
 
 `TEAM: refine the business case in your own words.`
 
@@ -191,11 +199,12 @@ the manager (63 % vs 25 %), not from worse prices (see Failures).
 | | Product | Baseline: match cheapest if cheaper | Keep today's price |
 |---|---|---|---|
 | Price moved the way competitors did | **62 %** | 42 % | n/a |
-| SIMULATED gross profit per day (€) | 1,409.75 | **1,412.54** | 1,407.24 |
-| Days the product beats the baseline | 23 % | | |
+| SIMULATED gross profit per day (€) | 269.11 | **270.91** | 268.30 |
+| Days the product earns more / less / the same as the baseline | 15 % / 42 % / 42 % | | |
 
-SIMULATED value: −€2.79 per station per day against the baseline (−€1,018 a year), +€2.51 per day against keeping
-today's price. `TEAM: interpret.`
+SIMULATED value: −€1.80 per station per day against the baseline (−€657 a year), +€0.81 per day against keeping
+today's price. The differences are small (under 1 % of daily profit): the product moves the price the right way
+more often, but by small amounts, and the baseline's undercutting wins a little extra volume. `TEAM: interpret.`
 
 **LLM judge.** Rubric (`components/judge.py`): an explanation is good only if it is consistent with the final price
 and routing, every number in it appears in the facts the agent had, it gives at least one real reason, and a
@@ -310,7 +319,7 @@ Oct-Nov test, so this relies on the agent staying cautious. Minor: in c29 the re
   those sent automatically 74 % of the time. Even at 0.5 one station's manager reviews less than one case a day,
   less than today's baseline, where someone checks nearby prices by hand every evening.
 - Component A ties the naive "repeat today's move" rule on macro F1 (0.46 vs 0.47 on Oct-Nov).
-- SIMULATED profit: −€2.79/day vs the baseline, +€2.51/day vs keeping today's price.
+- SIMULATED profit: −€1.80/day vs the baseline, +€0.81/day vs keeping today's price (under 1 % of daily profit).
 - Price direction: right on 62 % of real days vs 42 % for the baseline.
 - All 6 review cases (real and simulated shocks) and all 4 out-of-scope cases handled correctly.
 

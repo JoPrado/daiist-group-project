@@ -48,6 +48,7 @@ def truth(ctx: data.Context) -> dict:
         "actual_move": "up" if move > F.THRESHOLD_EUR else "down" if move < -F.THRESHOLD_EUR else "flat",
         "actual_move_c": round(move * 100, 2),
         "comp_mean_tomorrow": float(p.loc[d1, comps].mean()),
+        "comp_prices_tomorrow": [float(x) for x in p.loc[d1, comps]],
         "brent_eur_l_tomorrow": float(m.loc[ctx.date, "brent_eur_l"]),  # known when tomorrow starts
         "today_price": float(p.loc[ctx.date, ctx.station_id]),
         "cheapest_today": float(p.loc[ctx.date, comps].min()),
@@ -170,7 +171,7 @@ def main() -> None:
                 "cached": b.get("cached", False),
             }
             if real:  # simulated profit only on real days (shocked inputs have no real tomorrow)
-                args = (t["comp_mean_tomorrow"], t["brent_eur_l_tomorrow"])
+                args = (t["comp_prices_tomorrow"],)
                 row |= {
                     "profit_product": round(economics.simulated_profit(b["final_price"], *args), 2),
                     "profit_baseline": round(economics.simulated_profit(baseline, *args), 2),
