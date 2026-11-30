@@ -116,4 +116,4 @@ The team grade cannot go above 100%. Each member's grade also takes into account
 
 ## AI use
 
-Allowed 
+Allowed for code; disclose it in REPORT.md. The decisions (the problem, the components and how they connect, the metrics, the drift threshold, the review rule, etc.), the test cases, your own labels and the report's analysis must be the team's.
