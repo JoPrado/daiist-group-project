@@ -2,7 +2,7 @@
 
 - **Team** (Blackboard group name): `TEAM: fill in`
 - **Section**: `TEAM: BBADBA 5A | BBADBA 5B | PPLEDBA 5A`
-- **App URL** (on Render): `TEAM: https://madrid-pump-pricing.onrender.com (check the exact address on Render)`
+- **App URL** (on Render): https://madrid-pump-pricing.onrender.com
 - **Final commit** (tag `final`): `TEAM: fill in`
 
 *At most about 3,000 words, tables excluded. Members and who did what go in CONTRIBUTIONS.md.*
@@ -176,11 +176,13 @@ Per in-scope request (29 cases, `eval/summary.json → cost`):
 |---|---|---|---|
 | Component A (random forest) | 0 | 0 | 0.03 |
 | Component B (agent, ~4 Gemini calls) | 3,823 (≈3,690 in, 130 out) | 0.00132 | 1.78 median, 2.23 p90 |
-| **Total** | 3,823 | **0.00132** | ~2-3 end to end in the app |
+| **Total** | 3,823 | **0.00132** | 2.6 end to end on Render (warm) |
 
 Prices: gemini-3.5-flash-lite at $0.30 / $2.50 per million input / output tokens (30 Nov 2026), $1.10 per €. On the
 free tier the cost is €0. At the business case's volume (one recommendation per station per day): €0.04 a month
 for one station, €0.79 a month for all 20. The LLM judge adds ~860 tokens per judged explanation (evaluation only).
+On Render's free plan the first request after the app wakes up takes ~25 s (loading the model and the Gemini SDK);
+later requests take ~2.6 s end to end (measured on the deployed app, 30 Nov).
 
 ## Operations
 
