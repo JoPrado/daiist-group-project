@@ -100,20 +100,22 @@ own Google Cloud project, because free limits are per project). `GEMINI_MODEL` i
 
 | Path | What | Size |
 |---|---|---|
-| `data/raw/` | raw downloads: daily Gasolina 95 E5 prices of every station in Madrid city (Ministerio para la Transición Ecológica), Brent and USD/EUR (FRED) | ~0.4 MB |
-| `data/stations.csv`, `data/prices.csv`, `data/market.csv` | the 20 stations inside the M-30, their daily prices, Brent and the Madrid holiday calendar | ~70 KB |
-| `model/forecaster.joblib` | component A (random forest) | ~3 MB |
-| `cache/agent_cache.json` | the agent's answers for the evaluation, reference and drift inputs (batch runs only; the app always calls Gemini) | small |
+| `data/raw/` | raw downloads: daily Gasolina 95 E5 prices of every station in Madrid city (Ministerio para la Transición Ecológica), Brent and USD/EUR (FRED), Jan 2024 - Nov 2026 | ~1 MB |
+| `data/stations.csv`, `data/prices.csv`, `data/market.csv`, `data/stale_days.csv` | the 20 stations inside the M-30, their daily prices, Brent and the Madrid holiday calendar, and how many days each price was carried forward | ~300 KB |
+| `model/forecaster.joblib` | component A (random forest, v2) | ~7 MB |
+| `cache/agent_cache.json` | the agent's answers for the evaluation and drift inputs (batch runs only; the app always calls Gemini) | small |
 
 **First run.** `uv run python check.py` takes about a minute: the agent's answers for the drift demo are cached, so
 only the one test request calls Gemini (2-4 s).
 
-**Rebuilding everything from scratch** (optional, about 10 minutes plus Gemini quota):
+**Rebuilding everything from scratch** (optional, about 15 minutes plus Gemini quota):
 
 ```bash
 uv run python scripts/fetch_data.py          # re-download raw data (public, no key)
 uv run python scripts/build_dataset.py       # data/raw -> data/*.csv
 uv run python scripts/train_model.py         # component A -> model/forecaster.joblib, eval/model_metrics.json
+uv run python scripts/experiments.py         # optional: the experiments behind v2 -> eval/experiments.csv
+uv run python scripts/compare_test.py        # optional: v1 recipe vs v2 on the Oct-Nov test
 uv run python scripts/make_eval_sets.py      # eval/cases.csv, reference.csv, shifted.csv
 uv run python main.py reference              # monitoring/reference_features.csv
 uv run python main.py evaluate               # eval/results.csv, eval/summary.json (calls Gemini for uncached cases)
