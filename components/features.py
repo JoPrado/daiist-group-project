@@ -78,15 +78,23 @@ def target(prices: pd.DataFrame, station_id: str) -> pd.Series:
     return pd.Series(np.where(move.isna(), None, label), index=prices.index, name="target")
 
 
+MAX_STALE_DAYS = 3  # training skips rows whose prices were carried forward longer than this (station closed)
+
+
 def training_table() -> pd.DataFrame:
-    """Every station-day with features and target (rows with missing values dropped)."""
+    """Every station-day with features and target (rows with missing values or stale prices dropped)."""
     prices, market = data.prices(), data.market()
+    stale_file = data.DATA / "stale_days.csv"
+    stale = pd.read_csv(stale_file, index_col=0, parse_dates=True) if stale_file.is_file() else None
     frames = []
     for sid in data.stations().index:
         f = station_features(prices, market, sid)
         f["target"] = target(prices, sid)
         f["comp_move"] = prices[data.competitors_of(sid)].mean(axis=1).diff().shift(-1)
         f["station_id"] = sid
+        if stale is not None:  # today's and tomorrow's prices of the station and its competitors must be real
+            involved = stale[[sid] + data.competitors_of(sid)].reindex(prices.index)
+            f = f[np.maximum(involved.max(axis=1), involved.shift(-1).max(axis=1)) <= MAX_STALE_DAYS]
         frames.append(f)
     table = pd.concat(frames).dropna(subset=FEATURES + ["target"])
     table.index.name = "date"

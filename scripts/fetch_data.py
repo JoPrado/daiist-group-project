@@ -1,5 +1,5 @@
 """
-Download the raw data. `uv run python scripts/fetch_data.py [--start 2025-11-01] [--end 2026-11-29]`
+Download the raw data. `uv run python scripts/fetch_data.py [--start 2024-01-01] [--end 2026-11-29]`
 
 1. Daily Gasolina 95 E5 prices of every station in the municipality of Madrid, from the
    Ministerio para la Transición Ecológica historical API (public data, no key):
@@ -105,7 +105,7 @@ def fetch_fred(series: str, out: Path, start: date, end: date) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", default="2025-11-01")
+    parser.add_argument("--start", default="2024-01-01")
     parser.add_argument("--end", default=(date.today() - timedelta(1)).isoformat())
     args = parser.parse_args()
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)

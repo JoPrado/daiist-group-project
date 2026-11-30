@@ -4,6 +4,11 @@ Clean the raw downloads into the files the app uses. `uv run python scripts/buil
     data/raw/*  ->  data/stations.csv   the 20 stations (inside the M-30, closest to Sol) and their 5 nearest competitors
                     data/prices.csv     daily Gasolina 95 E5 price of those 20 stations (wide: one column per station)
                     data/market.csv     daily Brent in USD/bbl and EUR/litre, and the Madrid holiday calendar
+                    data/stale_days.csv days since each station's price was last actually observed (0 = observed
+                                        that day); training drops rows built on prices carried forward too long
+
+Prices cover everything in data/raw/ (Jan 2024 on). The 20 stations are chosen on the period since
+STATION_SELECTION_START only, so the set does not depend on how far back the history goes.
 
 Run scripts/fetch_data.py first if data/raw/ is missing. Both outputs are committed.
 """
@@ -18,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW, DATA = ROOT / "data" / "raw", ROOT / "data"
 
 N_STATIONS = 20
+STATION_SELECTION_START = "2025-11-01"  # the 20 must have a near-complete history from here on
 N_COMPETITORS = 5
 SOL = (40.4168, -3.7038)  # Puerta del Sol, the centre we measure distance from
 LITRES_PER_BARREL = 158.987
@@ -55,6 +61,7 @@ def brand_group(brand: str) -> str:
 
 
 def build_stations(raw: pd.DataFrame) -> pd.DataFrame:
+    raw = raw[raw["date"] >= STATION_SELECTION_START]
     days = raw["date"].nunique()
     st = raw.groupby("station_id").agg(
         brand=("brand", "last"), address=("address", "last"), postcode=("postcode", "last"),
@@ -63,7 +70,7 @@ def build_stations(raw: pd.DataFrame) -> pd.DataFrame:
     st = st[[inside(a, b) for a, b in zip(st.lat, st.lon)]]
     st = st[st.days >= days - 5]  # nearly complete price history
     st["km_to_sol"] = km(st.lat, st.lon, *SOL).round(2)
-    st = st.sort_values("km_to_sol").head(N_STATIONS).reset_index(drop=True)
+    st = st.sort_values(["km_to_sol", "station_id"]).head(N_STATIONS).reset_index(drop=True)
     st["brand_group"] = st.brand.map(brand_group)
     competitors = []
     for row in st.itertuples():
@@ -96,13 +103,17 @@ def main() -> None:
     prices = (raw[raw.station_id.isin(stations.station_id)]
               .pivot_table(index="date", columns="station_id", values="price", aggfunc="last"))
     prices.index = pd.to_datetime(prices.index)
-    prices = prices.asfreq("D").ffill()[list(stations.station_id)]  # a missing day keeps yesterday's price
+    observed = prices.asfreq("D")[list(stations.station_id)]
+    seen = observed.notna()
+    stale_days = seen.apply(lambda c: c.groupby(c.cumsum()).cumcount())
+    prices = observed.ffill()  # a missing day keeps yesterday's price
     market = build_market(prices.index)
 
     DATA.mkdir(exist_ok=True)
     stations.to_csv(DATA / "stations.csv", index=False)
     prices.round(4).to_csv(DATA / "prices.csv")
     market.to_csv(DATA / "market.csv")
+    stale_days.to_csv(DATA / "stale_days.csv")
     print(f"{len(stations)} stations, {len(prices)} days ({prices.index.min():%Y-%m-%d} to {prices.index.max():%Y-%m-%d}).")
     print(stations[["station_id", "brand", "address", "km_to_sol", "brand_group"]].to_string(index=False))
     print(f"Missing prices filled forward: {int(prices.isna().sum().sum())} left NaN.")
