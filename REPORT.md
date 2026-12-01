@@ -1,53 +1,32 @@
 # Group Assignment Report: Madrid Pump Pricing Assistant
 
-- **Team** (Blackboard group name): `TEAM: fill in`
-- **Section**: `TEAM: BBADBA 5A | BBADBA 5B | PPLEDBA 5A`
+- **Team** (Blackboard group name): `Group 4: Marco Celati, Vittorio Fialdini, Marcela Funabashi, João Paulo Prado, Niccolo Pragliola, Daniel Teixidor`
+- **Section**: `BBADBA 5A`
 - **App URL** (on Render): https://madrid-pump-pricing.onrender.com
 - **Final commit** (tag `final`): `TEAM: fill in`
 
-*At most about 3,000 words, tables excluded. Members and who did what go in CONTRIBUTIONS.md.*
-
-> Sections marked **TEAM** hold the team's own analysis and decisions. Numbers come from `eval/summary.json`,
-> `eval/model_metrics.json` and `eval/results.csv`, produced by `uv run python main.py evaluate`.
+*At most about 3,000 words, tables excluded. Members and who did what go in CONTRIBUTIONS.md.
 
 ## Business case
 
-**User.** The manager of one Gasolina 95 station (or a small chain) inside Madrid's M-30.
+The user in our business case would be the manager of one Gasolina 95 station (or a small chain) inside Madrid's M-30, who has to decide every evening what will be tomorrow's pump price, and whether to set it alone or look at it first. Today, a common practice is for someone checks nearby stations by hand and the manager follows a simple rule which is to match the cheapest nearby station if it is cheaper than them, otherwise keep today's price. A second baseline which is keeping today's price is also reported.
 
-**Decision.** Every evening: tomorrow's pump price, and whether to set it alone or look at it first.
+The goal is to maximize the station's profit, not follow the market. The solution we are testing sets the price that earns the most tomorrow. To do that, it needs to know where the 5 nearest competitors will be. Component A (trained model) of the solution forecasts whether their mean price will go up, stay flat, or go down (±0.5 cent), which we can check based on past data, while Component B (LLM) turns that forecast into the most profitable price within the station's rules. A first version we made was aimed at following the competitors' move, but then we changed it, as explained further in the report.
 
-**Today (baseline).** Someone checks the nearby stations by hand and the manager follows a simple rule: *match
-the cheapest nearby station if it is cheaper than us, otherwise keep today's price*. A second baseline, *keep
-today's price*, is also reported.
+The solutions uses our current model, which assumes that 5 nearest competitors share 5,000 litres a day, and that the cheaper a station is compared with the other 5, the bigger its share of those liters. Being 1 cent more expensive loses around 3% of its customers. G1 is another scenario we considered, which assumes that drivers look at the average price around them, so every cent above the average you lose 3% of sales, and every cent below you gain 3%. In other words, being a bit more expensive costs you a bit, and being a bit cheaper gains a bit. G2 is the scenario in which drivers go to the cheapest station nearby. In this case, for every cent you are above the cheapest station, you lose 5% of sales, and being below the cheapest only 1% per cent, so undercutting helps a little. These were independent checks to evaluate how results change when drivers behave differently from what the solution assumes.
 
-**Goal: maximise the station's profit, not follow the market.** The product sets the price that earns the most
-tomorrow. To do that it needs to know where the 5 nearest competitors will be: Component A forecasts whether
-their mean price will go up, stay flat or go down (±0.5 cent), which we can check on past data, and Component B
-turns that forecast into the most profitable price within the station's rules. (A first version aimed at
-following the competitors' move; why we changed it is explained in "What we changed and why".)
+The success metrics are:
+1) For Component A, whether it beats the naive forecasts on the test set (the months it never saw) on macro F1. 
+2) Whether the solution's price earns more simulated daily gross profit than the baseline's on real past days, also when graded with demand models our solution never uses (G1, G2). 
+3) The share of cases sent to the manager stays manageable.
 
-**Success metrics.** (1) Component A beats the naive forecasts on months it never saw (macro F1). (2) The product's
-price earns more SIMULATED daily gross profit than the baseline's on real past days, also when graded with demand
-models the product never uses (G1, G2). (3) The share of cases sent to the manager stays manageable.
+To calculate the simulated value in euros, we used the margin gain per day × 365 per station. Since some information (e.g. volume sold) are not public information, we deliberately created a simple profit model (in `components/economics.py`), assuming the same for each station:
 
-**Value in euros (SIMULATED).** Margin gain per day × 365 per station. Volumes are not public, so profit is
-simulated with a deliberately simple model (`components/economics.py`), the same for every station:
+- **Cost:** one fixed cost per litre for all stations and days: the mean Brent price Jan-Sep 2026 (€0.506/l) + an operating cost of €0.112/l. That gives €0.618/l before tax. The operating cost is set so that, at our stations' mean pump price over Jan-Sep 2026, the pre-tax margin is **€0.29/l**, the typical monthly gross margin on Gasolina 95 reported by the CNMC for 2025 (27-31 c€/l, Península y Baleares). 
+- **Operating Profit**: pump price / 1.21 (VAT) − fuel tax (€0.47269/l) − €0.618.
+- **Volume:** assuming that each station and its 5 nearest competitors (a cluster) share 5,000 litres a day, split by price with a logit: share = exp(−3.4 × price) / the same sum over the 6 stations. Equal prices give each station 1/6; pricing 1 c above the other five loses about 3 % of its customers. 3.4 per euro is the value at which a €0.29/l margin is profit-maximising for 6 identical stations (1 / (1.21 × 0.29 × 5/6)).
 
-- **Cost:** one fixed cost per litre for all stations and days: the mean Brent price Jan-Sep 2026 (€0.506/l)
-  plus an operating cost of €0.112/l, i.e. €0.618/l before tax. The operating cost is set so that, at our
-  stations' mean pump price over Jan-Sep 2026, the pre-tax margin is **€0.29/l**, the typical monthly gross
-  margin on Gasolina 95 reported by the CNMC for 2025 (27-31 c€/l, Península y Baleares). Margin = pump price
-  / 1.21 (VAT) − fuel tax (€0.47269/l) − €0.618.
-- **Volume:** each station and its 5 nearest competitors (a cluster) share **5,000 litres a day**, split by
-  price with a logit: share = exp(−3.4 × price) / the same sum over the 6 stations. Equal prices give each
-  station 1/6; pricing 1 c above the other five loses about 3 % of its customers. 3.4 per euro is the value at
-  which a €0.29/l margin is profit-maximising for 6 identical stations (1 / (1.21 × 0.29 × 5/6)).
-
-Result (26 real days, v2): **+€2.73 per station per day** against the baseline under this model (**+€996 a
-year**). Under demand models the product never uses: +€2.34 a day if drivers compare with the average price (G1),
-−€6.42 a day if they look for the cheapest station (G2). See Evaluation.
-
-`TEAM: refine the business case in your own words.`
+From our final result, where we ran on 26 real days, showed that our solution provided **+€2.73 per station per day** against the baseline (**+€996 a year**). Under demand models the product never uses: +€2.34 a day if drivers compare with the average price (G1), −€6.42 a day if they look for the cheapest station (G2).
 
 ## Architecture
 
@@ -63,31 +42,21 @@ flowchart LR
     L -->|👍/👎| R["RL bandit: explanation style"] --> B
 ```
 
-**One request.** The manager picks a station and a date (input `4500 2026-11-12`). `components/data.py` builds the
-request's context: prices up to that day, Brent up to the day before (its close is not known in the morning).
-**Component A** (`components/forecaster.py`) computes 31 features (own and competitors' price changes over 1/3/7/14
+1. The request starts when the manager picks a station and a date (input `4500 2026-11-12`). `components/data.py` builds the
+request's context: prices up to that day, Brent up to the day before, since its close is not known in the morning.
+2. Component A (`components/forecaster.py`) computes 31 features (own and competitors' price changes over 1/3/7/14
 days, gaps to the competitors' mean, cheapest and area average, Brent changes, the spread of competitors' prices
 over Brent-based cost and its deviation from its 28-day mean, how many stations moved today, days since the
 station's last change, day of week, tomorrow's holiday/weekend, brand) and predicts the competitors' move with
-class probabilities. **Component B** (`components/agent.py`) receives that forecast. Gemini must call the tools
-(`components/tools.py`) for the facts, including `get_best_price`, which returns the most profitable price within
-the rules given the forecast (competitors' expected prices tomorrow = today's + 1.5 c × (P(up) − P(down)), each
-candidate price scored with the simulated profit model). The agent uses that price unless the facts give a clear
-reason not to (then it must say why and send the case to the manager), checks it against the rules (cost floor; at
-most ±5 cents a day), and finishes with `submit_recommendation` (price, routing, explanation). Function calling is forced on every
-turn, so the output is always structured. **Guardrails** (`pipeline.py`) then force the price inside the rules
-whatever the agent said, and apply the review rule (Decision). Everything is logged.
+class (up, down, flat) probabilities.
+3. Component B (`components/agent.py`) is an LLM agent (Gemini) which receives that forecast and calls the tools (`components/tools.py`) for the facts, including `get_best_price`, which returns the most profitable price within the rules given the forecast (competitors' expected prices tomorrow = today's + 1.5 c × (P(up) − P(down)), each candidate price scored with the simulated profit model). The agent uses that price unless the facts give a clear reason not to (in which case it must say why and send the case to the manager), checks it against the rules (cost floor; at most ±5 cents a day), and finishes with `submit_recommendation` (price, routing, explanation). Function calling is forced on every turn, so the output is always structured.
+4. Guardrails (`pipeline.py`) then force the price inside the rules whetever the agent said, and apply the review rule (Decision). Everything is logged.
 
-**Why these models.** Random forest: on rolling validation over four months it was the best learned model
-(macro F1 0.478 vs 0.418 for gradient boosting and 0.401 for logistic regression), but only tied the naive
-"repeat today's move" rule, see Evaluation; small (7 MB) and fast on Render's 512 MB.
-Gemini 3.5 Flash-Lite: tested on 30 Nov against 3.1 Flash-Lite and 3.8 Flash on real requests. All three used the
-tools correctly; 3.8 Flash wrote the best explanations but took ~60 s and ~5,000 thinking tokens per request, and
-its free tier allows ~20 requests a day; 3.5 Flash-Lite took 2-4 s. The Gemini 2.5 models are closed to new
-users. 3.1 Flash-Lite is the automatic backup on quota errors, and the LLM judge (so the judge does not grade its
-own model's writing).
 
-**Reuse from assignments 1-3.** `TEAM: say whose code and where, or "none"`.
+For component A, we chose a Random forest because on a rolling validation over 4 months, it was the best learned model (macro F1 0.478 vs 0.418 for gradient boosting and 0.401 for logistic regression), but only tied the naive "repeat today's move" rule.
+For component B, we tested Gemini 3.5 Flash-Lite against 3.1 Flash-Lite and 3.8 Flash on real requests. All three used the tools correctly; 3.8 Flash wrote the best explanations but took ~60 s and ~5,000 thinking tokens per request, and its free tier allows ~20 requests a day; 3.5 Flash-Lite took 2-4 s. The Gemini 2.5 models are closed to new users. 3.1 Flash-Lite is the automatic backup on quota errors, and the LLM judge (so the judge does not grade its own model's writing).
+
+No code was reused from previous assignments.
 
 ## Data
 
@@ -97,33 +66,25 @@ own model's writing).
 | Brent crude (USD/bbl), USD/EUR | FRED [`DCOILBRENTEU`](https://fred.stlouisfed.org/series/DCOILBRENTEU), [`DEXUSEU`](https://fred.stlouisfed.org/series/DEXUSEU) | public domain (EIA / Federal Reserve) | ~775 trading days each |
 | Spanish and Madrid holidays | `holidays` Python package | MIT | |
 
-The 20 stations are those inside the M-30 (an approximate 17-point polygon of the ring road) with an almost
-complete history since 1 Nov 2025, closest to Puerta del Sol (all within 3 km); each one's competitors are its 5
-nearest among the 20. Scripts: `scripts/fetch_data.py` → `scripts/build_dataset.py`. Five of the 20 were closed
-for long spells before Nov 2025 (up to 182 days); a missing day keeps the last price, so training skips any row
-whose station or competitors' prices were carried forward more than 3 days (`data/stale_days.csv`), which would
-otherwise teach the model fake "flat" days. Training rows: one station on one day, 17,948 rows after the 14-day
-warm-up and that filter (3,012 dropped); 16,768 up to 30 Sep 2026 and 1,180 in the test period.
+We took 20 stations inside the M-30 (an approximate 17-point polygon of the ring road) with an almost complete history since 1 Nov 2025, closest to Puerta del Sol (all within 3 km) and each one's competitors are considered its 5 nearest among the 20. 
 
-**No personal data.** Inputs are a public station id and a date; logs hold station ids, dates, public prices,
-model outputs, versions, latency, cost and 👍/👎. Station addresses are business addresses published by the
-ministry. No user identifiers are logged.
+* Scripts: `scripts/fetch_data.py` → `scripts/build_dataset.py`.
+
+5 of the 20 were closed for long periods before Nov 2025 (up to 182 days) and a missing day keeps the last price, so training skips any row whose station or competitors' prices were carried forward more than 3 days  (`data/stale_days.csv`), which would otherwise teach the model fake "flat" days. 
+
+Each row is one station on one day: its recent price changes, its competitors' moves and the Brent trend, labelled with whether the competitors' average price went up, down or stayed flat the next day. Of about 20,960 station-days (20 stations, Jan 2024 – Nov 2026), we dropped 3,012: the first 14 days, because some features need 14 days of history, and any row where a station's or competitor's price had been carried forward for more than 3 days. Those carried-forward prices come from stations that were closed and would teach the model fake "flat" days. That leaves 17,948 rows. We split them by date, not at random: 16,768 rows up to 30 Sep 2026 for training and 1,180 rows (20 stations × 59 days, Oct – Nov 2026) for testing. This matches how the product is used, learning from the past to predict days it has never seen, so the test accuracy is a fair estimate.
+
+**No personal data.** Inputs are a public station id and a date; logs hold station ids, dates, public prices, model outputs, versions, latency, cost and 👍/👎. Station addresses are business addresses published by the ministry. No user identifiers are logged.
 
 ## What we changed and why
 
-The first version of the product (agent prompt v1) aimed to **follow the market**: if competitors were expected to
-fall, cut; if they were expected to rise, raise; and keep the station's usual gap to them. It did that well (its
-price moved the way competitors did on 62 % of real days, against 42 % for the baseline), but it earned **less**
-SIMULATED profit than the simple baseline. Looking at the cases showed why: following the market's *direction*
-ignores *where the station already is*.
+The first version of the product (agent prompt v1) aimed to follow the market: if competitors were expected to
+fall, cut; if they were expected to rise, raise; and keep the station's usual gap to them. It did that well (its price moved the way competitors did on 62 % of real days, against 42 % for the baseline), but it earned less simulated profit than the simple baseline. Looking at the cases showed that following the market's direction ignores where the station already is.
 
-- `c11`: the station was 6 c above its cheapest neighbour. Competitors stayed flat and v1 kept its price ("right"
-  direction), while the baseline cut 5 c and won back customers (€6.95 more that day).
-- `c19`: the low-cost station was already the cheapest. Competitors fell and v1 cut 1.2 c ("right" direction), which
-  only gave away margin (€3.78 less than the baseline, which kept its price).
+- `c11`: the station was 6 cents above its cheapest neighbour. Competitors stayed flat and v1 kept its price, while the baseline cut 5 cents and won back customers (€6.95 more that day).
+- `c19`: the low-cost station was already the cheapest. Competitors fell and v1 cut 1.2 cents, which only gave away margin (€3.78 less than the baseline, which kept its price).
 
-A manager cares about profit, not about moving in step with rivals, so we made **profit the goal** and changed the
-following, in this order:
+A manager cares about profit, not about moving in step with rivals, so we made profit the goal and changed the following, in this order:
 
 1. **A simpler, sourced profit model** (`components/economics.py`). Before: cost followed Brent daily plus a guessed
    €0.12/l, and volume fell 3 % per cent above the competitors' *mean* from an assumed 5,000 litres per station.
