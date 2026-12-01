@@ -280,7 +280,15 @@ Evidence:
 
 **Exploration.** Thompson sampling explores in proportion to each arm's remaining uncertainty, needs no tuning parameter (unlike ε) and works with little feedback. Exploring changes only the explanation, never the price or routing. Its cost is small: a manager sometimes gets the currently worse style, which may take a few seconds longer to read or put the main reason later, and this shrinks as weaker arms are drawn less.
 
-**Simulated vs real.** SIMULATED warm-up (`scripts/bandit_warmup.py`, `monitoring/bandit_prior.json`): the agent explained 6 reference cases in each style and the LLM judge labelled them (plain 6/6 good, numbers_first 5/6, action_first 6/6); each verdict counts as half a real vote. It ran with the first version (forecaster v1, prompt v1, and the judge before it saw the agent's tool outputs); the styles only change wording, so we kept it. REAL: every 👍/👎 in the app's logs. `TEAM: after the app has collected feedback, export the logs (main.py export-logs) and report the real counts per style.`
+**Simulated vs real.** SIMULATED warm-up (`scripts/bandit_warmup.py`, `monitoring/bandit_prior.json`): the agent explained 6 reference cases in each style and the LLM judge labelled them (plain 6/6 good, numbers_first 5/6, action_first 6/6); each verdict counts as half a real vote. It ran with the first version (forecaster v1, prompt v1, and the judge before it saw the agent's tool outputs); the styles only change wording, so we kept it. REAL: every 👍/👎 in the app's logs. Exported from the live app on 1 Dec (`main.py export-logs`): 94 requests, 67 of them rated (71 %), all rated ones with prompt v2. The ratings come from our own team using the live app on 1 Dec, not from real station managers.
+
+| Style | Simulated good / bad | Real 👍 / 👎 | Posterior mean | Requests served |
+|---|---|---|---|---|
+| plain | 6 / 0 | 19 / 8 | **0.72** | 34 |
+| action_first | 6 / 0 | 19 / 11 | 0.66 | 44 |
+| numbers_first | 5 / 1 | 6 / 4 | 0.63 | 16 |
+
+Real votes (67) now outweigh the simulated warm-up (8.5 pseudo-votes). `plain` leads but is not settled (best in 56 % of posterior draws). The loop shows in the logs: `plain` was served in 10 of the first 32 requests and 15 of the last 31, while `action_first` went from 16 to 10.
 
 **Risks.**
 

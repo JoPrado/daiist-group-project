@@ -8,7 +8,10 @@
 |---|---|---|
 | João Paulo | JoPrado | First full build (data pipeline, forecaster, Gemini agent and tools, bandit, monitoring, evaluation, Render deploy); report sections on evaluation, operations, failures and RL |
 | Marcela | marcelafunabashi | Forecaster v2 and experiments; team labels for the judge; report sections on business case, architecture, data and experiments |
-| Vittorio | VittorioFialdini | Simulated profit economics and daily price limit; agent v2 (`get_best_price`) and profit-based evaluation; judge improvements |
+| Vittorio | VittorioFialdini | Simulated profit economics and daily price limit; agent v2 (`get_best_price`) and profit-based evaluation; judge improvements; "My station" page in the app; report formatting and cost section |
+| Daniel | daniteixidor | Report: Component B and guardrails descriptions |
+| Marco | `TO FILL` | `TO FILL` |
+| Niccolò | `TO FILL` | `TO FILL` |
 
 ## Log
 
@@ -32,3 +35,11 @@
 | 2026-11-30 | Vittorio | Judge sees the agent's tool outputs; cached the v2 agent answers (`e236238`) |
 | 2026-12-01 | Marcela | Team labels for the judge (29 cases), fact columns in the labeling sheet, agreement in `summary.json` (`6018c2d`) |
 | 2026-12-01 | Marcela | Report: business case, architecture and data sections edited, training data explained (`7ac59e1`) |
+| 2026-12-01 | João Paulo | Report: tightened wording; team table and contributions log (`111d6bd`, `b84fc57`) |
+| 2026-12-01 | Vittorio | Report: business case explains the three demand scenarios (`ffa63e6`) |
+| 2026-12-01 | Daniel | Report: revised Component B and guardrails descriptions (`c5f721f`) |
+| 2026-12-01 | Vittorio | Report: formatting made consistent across sections; shorter cost and latency section (`d727816`, `41771b3`) |
+| 2026-12-01 | Vittorio | App: "My station" page (sign-in screen, competitor map, recent recommendations, profit line, teal theme) (`1d651dc`, `ab6c6d8`) |
+| 2026-12-01 | João Paulo | Report: AI use section and wording edits; profit-based `expected` labels in the cases; review reason shown with one decimal (`2d8109b`) |
+| 2026-12-01 | Team | Used the live app and gave the 👍/👎 feedback the bandit learned from (67 rated requests) |
+| 2026-12-01 | João Paulo | Exported the live logs; real feedback counts per style in the RL section; this log updated |
