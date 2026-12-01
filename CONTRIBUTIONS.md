@@ -9,9 +9,9 @@
 | João Paulo | JoPrado | First full build (data pipeline, forecaster, Gemini agent and tools, bandit, monitoring, evaluation, Render deploy); report sections on evaluation, operations, failures and RL |
 | Marcela | marcelafunabashi | Forecaster v2 and experiments; team labels for the judge; report sections on business case, architecture, data and experiments |
 | Vittorio | VittorioFialdini | Simulated profit economics and daily price limit; agent v2 (`get_best_price`) and profit-based evaluation; judge improvements; "My station" page in the app; report formatting and cost section |
-| Daniel | daniteixidor | Report: Component B and guardrails descriptions |
-| Marco | `TO FILL` | `TO FILL` |
-| Niccolò | `TO FILL` | `TO FILL` |
+| Daniel | daniteixidor | Feedback on the live app for the RL bandit; report: Component B and guardrails descriptions |
+| Marco | MarcoCelati | Slides for the in-person presentation |
+| Niccolò | nicopragliola | Feedback on the live app for the RL bandit |
 
 ## Log
 
@@ -41,5 +41,6 @@
 | 2026-12-01 | Vittorio | Report: formatting made consistent across sections; shorter cost and latency section (`d727816`, `41771b3`) |
 | 2026-12-01 | Vittorio | App: "My station" page (sign-in screen, competitor map, recent recommendations, profit line, teal theme) (`1d651dc`, `ab6c6d8`) |
 | 2026-12-01 | João Paulo | Report: AI use section and wording edits; profit-based `expected` labels in the cases; review reason shown with one decimal (`2d8109b`) |
-| 2026-12-01 | Team | Used the live app and gave the 👍/👎 feedback the bandit learned from (67 rated requests) |
+| 2026-12-01 | Daniel, Niccolò | Used the live app and gave most of the 👍/👎 feedback the bandit learned from (67 rated requests) |
+| 2026-12-01 | Marco | Slides for the in-person presentation |
 | 2026-12-01 | João Paulo | Exported the live logs; real feedback counts per style in the RL section; this log updated |
