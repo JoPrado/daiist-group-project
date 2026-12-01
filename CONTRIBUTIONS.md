@@ -6,11 +6,9 @@
 
 | First name | GitHub username | Main areas |
 |---|---|---|
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
+| João | JoPrado | First full build (data pipeline, forecaster, Gemini agent and tools, bandit, monitoring, evaluation, Render deploy); report sections on evaluation, operations, failures and RL |
+| Marcela | marcelafunabashi | Forecaster v2 and experiments; team labels for the judge; report sections on business case, architecture, data and experiments |
+| Vittorio | VittorioFialdini | Simulated profit economics and daily price limit; agent v2 (`get_best_price`) and profit-based evaluation; judge improvements |
 
 ## Log
 
@@ -18,4 +16,19 @@
 
 | Date | Who | What |
 |---|---|---|
-| | | |
+| 2026-11-27 | Vittorio | Edited the AI use section of the README (`dd3d609`, later restored in `d6adc93`) |
+| 2026-11-30 | João | Gas station pricing assistant: data fetching and dataset build, forecaster training, Gemini agent and tools, bandit warm-up, monitoring, evaluation sets and harness, app and pipeline, Render config (`412a4e4`) |
+| 2026-11-30 | João | Report: evaluation, operations, failures and RL sections with the evaluation numbers (`d8fb4c5`) |
+| 2026-11-30 | João | Restored the original AI use section of the README (`d6adc93`) |
+| 2026-11-30 | João | Report: app URL and latency measured on Render (`98ef629`) |
+| 2026-11-30 | Marcela | Forecaster v2: history since Jan 2024, `min_samples_leaf=20`, test on Oct-Nov 2026, experiments script and results (`c49d78f`) |
+| 2026-11-30 | Marcela | Evaluation re-run with forecaster v2, monitoring reference features updated (`b396352`) |
+| 2026-11-30 | Marcela | Report and setup: forecaster v2 results, experiments, review load by threshold (`f96effc`) |
+| 2026-11-30 | Vittorio | Simpler simulated profit: fixed cost, CNMC margin, 5,000-litre cluster pool (`5633160`) |
+| 2026-11-30 | Vittorio | Daily price limit of 5 cents, applied to the baseline too (`8118a66`) |
+| 2026-12-01 | Vittorio | Agent v2: `get_best_price` tool, robustness graders in the evaluation (`9facb93`) |
+| 2026-12-01 | Vittorio | Goal is profit: profit-based correctness, report explains the change (`f7cbc9d`) |
+| 2026-11-30 | Vittorio | Evaluation re-run with agent v2 (maximise profit) (`00590db`) |
+| 2026-11-30 | Vittorio | Judge sees the agent's tool outputs; cached the v2 agent answers (`e236238`) |
+| 2026-12-01 | Marcela | Team labels for the judge (29 cases), fact columns in the labeling sheet, agreement in `summary.json` (`6018c2d`) |
+| 2026-12-01 | Marcela | Report: business case, architecture and data sections edited, training data explained (`7ac59e1`) |
