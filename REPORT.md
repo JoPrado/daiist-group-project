@@ -3,7 +3,7 @@
 - **Team**: `Group 4: Marco Celati, Vittorio Fialdini, Marcela Funabashi, João Paulo Prado, Niccolo Pragliola, Daniel Teixidor`
 - **Section**: `BBADBA 5A`
 - **App URL** (on Render): https://madrid-pump-pricing.onrender.com
-- **Final commit** (tag `final`): `TEAM: fill in`
+- **Final commit** (tag `final`): the commit tagged `final` in this repository
 
 ## Business case
 
