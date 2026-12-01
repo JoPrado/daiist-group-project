@@ -201,15 +201,7 @@ Against our labels it is too lenient: of the 8 we rated bad, it called 7 good (c
 
 ### Cost and latency
 
-Per in-scope request (29 cases, `eval/summary.json → cost`):
-
-| | Tokens | € (paid-tier list price) | Seconds |
-|---|---|---|---|
-| Component A (random forest) | 0 | 0 | 0.03 |
-| Component B (agent, ~5 Gemini calls) | 4,342 | 0.00146 | 1.93 median, 2.20 p90 |
-| **Total** | 4,342 | **0.00146** | 2.6 end to end on Render (warm, measured with v1) |
-
-Prices: gemini-3.5-flash-lite at $0.30 / $2.50 per million input / output tokens (30 Nov 2026), $1.10 per €; €0 on the free tier. At one recommendation per station per day: €0.04 a month for one station, €0.87 for all 20. The judge adds ~860 tokens per explanation (evaluation only). On Render's free plan the first request after the app wakes takes ~25 s (loading the model and the Gemini SDK), later ones ~2.6 s (measured on the deployed app, 30 Nov).
+We used a free Gemini API key, so the real cost was €0. At paid-tier prices a request would use about 4,342 tokens and cost €0.0015, which is too little to matter (€0.87 a month for all 20 stations). A request takes about 2 s for the agent and 2.6 s end to end on Render (~25 s for the first request after the app wakes up).
 
 ## Operations
 
