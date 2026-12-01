@@ -102,14 +102,17 @@
     "judged": 29,
     "share_good": 0.931,
     "planted_errors_caught": 1.0,
-    "planted_errors": 10
+    "planted_errors": 10,
+    "human_labels": 29,
+    "agreement": 0.724,
+    "cohen_kappa": 0.101
   },
   "cost": {
     "mean_tokens": 4342,
     "mean_cost_eur": 0.001456,
     "median_agent_latency_s": 1.93,
     "p90_agent_latency_s": 2.2,
-    "median_component_a_latency_s": 0.034,
+    "median_component_a_latency_s": 0.016,
     "cost_per_month_eur_one_station_daily": 0.0437,
     "cost_per_month_eur_20_stations_daily": 0.874,
     "note": "paid-tier list price; the free tier costs 0"

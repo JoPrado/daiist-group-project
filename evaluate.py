@@ -139,6 +139,42 @@ def rule_review_rate() -> dict:
     return {"station_days": n} | {k: round(v / n, 3) for k, v in flags.items()}
 
 
+def sheet_facts(ctx, a: dict, b: dict) -> dict:
+    """The facts the agent (and the judge) saw, flattened so the team can check each explanation by hand."""
+    comp = tools.get_competitor_prices(ctx)
+    brent = tools.get_brent_trend(ctx)
+    rules = tools.check_rules(ctx, b["final_price"])
+    best = tools.get_best_price(ctx, a.get("probabilities", {}))
+    probs = a.get("probabilities", {})
+    return {
+        "review_reasons": "; ".join(b.get("review_reasons", [])),
+        "probabilities": " / ".join(f"{k} {v:.0%}" for k, v in probs.items()),
+        "competitors": "; ".join(f"{c['brand']} {c['price_today']:.3f} ({c['change_1d']:+.3f} 1d)" for c in comp["competitors"]),
+        "competitor_mean_today": comp["competitor_mean_today"],
+        "competitor_min_today": comp["competitor_min_today"],
+        "usual_gap_to_mean_30d": comp["own_usual_gap_to_competitor_mean_30d"],
+        "brent_usd": brent["brent_usd_per_barrel"],
+        "brent_change_3d_7d_30d_pct": f"{brent['change_3d_pct']:+.2f} / {brent['change_7d_pct']:+.2f} / {brent['change_30d_pct']:+.2f}",
+        "cost_floor": brent["price_floor_eur_l"],
+        "allowed_range": f"{rules['allowed_range'][0]:.3f}-{rules['allowed_range'][1]:.3f}",
+        "final_price_rules_ok": rules["ok"],
+        "best_price_tool": best["best_price"]["price"],
+        "expected_competitor_move": best["expected_competitor_move_eur"],
+    }
+
+
+def keep_labels(new_sheet: pd.DataFrame) -> pd.DataFrame:
+    """Re-running the evaluation must not wipe labels the team already wrote in eval/labeling_sheet.csv."""
+    path = EVAL / "labeling_sheet.csv"
+    if path.is_file():
+        old = pd.read_csv(path, dtype=str, keep_default_na=False)
+        if {"id", "label", "comment"} <= set(old.columns):
+            old = old.set_index("id")
+            for col in ("label", "comment"):
+                new_sheet[col] = [old[col].get(i, "") or v for i, v in zip(new_sheet["id"], new_sheet[col])]
+    return new_sheet
+
+
 # --- Main ------------------------------------------------------------------------------------------
 
 def main() -> None:
@@ -191,7 +227,7 @@ def main() -> None:
             if b["status"] == "ok":
                 sheet.append({"id": case["id"], "input": case["input"], "forecast": f"{a['prediction']} ({a['confidence']:.0%})",
                               "today_price": t["today_price"], "final_price": b["final_price"], "routing": b["routing"],
-                              "explanation": b["explanation"], "label": "", "comment": ""})
+                              "explanation": b["explanation"], **sheet_facts(ctx, a, b), "label": "", "comment": ""})
         row["correct"] = is_correct(case, result, row)
         row["correct_g1"] = is_correct(case, result, row, "g1")
         row["correct_g2"] = is_correct(case, result, row, "g2")
@@ -263,7 +299,7 @@ def main() -> None:
               f"keep today €{s['mean_eur_per_day_keep_today']} ({len(prof)} real days)")
 
     # 4. Judge
-    pd.DataFrame(sheet).to_csv(EVAL / "labeling_sheet.csv", index=False)
+    keep_labels(pd.DataFrame(sheet)).to_csv(EVAL / "labeling_sheet.csv", index=False)
     judged = []
     outputs_by_id = results.set_index("id")["outputs"].to_dict() if "outputs" in results else {}
 

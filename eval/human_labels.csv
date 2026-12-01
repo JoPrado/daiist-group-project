@@ -1,1 +1,30 @@
 id,label,comment
+c01,good,Down forecast supports the cut to 1.689; the range 1.659–1.759 matches the facts.
+c02,good,Down forecast (55%) supports lowering to 1.684. Short and actionable.
+c03,good,Flat forecast cited and numbers are grounded. It is thin on why it raises by about 5 cents.
+c04,good,Flat mean of 1.656 and the ±0.05 daily limit both match the facts. Clear.
+c05,good,"Flat forecast, volume rationale and cost floor are consistent with the cut to 1.774."
+c06,good,Down forecast plus the 7-day Brent drop (−18.5%) justify 1.749.
+c07,bad,"Says ""we set the price"" although the case is routed to the manager. It also ignores that all competitors cut 2 cents yesterday."
+c08,good,Down forecast supports the small cut to 1.678. Compact.
+c09,good,The mean of about 1.636 is grounded and the flat forecast is cited.
+c10,bad,"Uses a downward forecast as the reason to raise the price, which contradicts itself."
+c11,good,Flat forecast and volume rationale fit the cut to 1.719.
+c12,good,The flat mean of about 1.774 is grounded and the price is within the limits.
+c13,bad,"Cites rising competitor prices but cuts the price, and gives no reason for the cut."
+c14,good,The expected mean of 1.755 is grounded and the down forecast fits the cut to 1.764.
+c15,good,"The flat mean of 1.692 is grounded, with a clear profit rationale."
+c16,good,Down forecast fits the cut to 1.729. Compliant and concise.
+c17,bad,"Only reason given is a downward forecast, yet it raises by the maximum 5 cents. The real driver (being far below competitors) is not mentioned."
+c18,bad,"The ""expected profit of 271.30 EUR"" is invented. It also raises the price on a down forecast."
+c19,bad,Maintains our usual pricing strategy is false: the gap moves from −0.088 to −0.038 against a usual −0.100.
+c20,good,The upward mean of 1.632 is grounded and consistent with the small raise.
+c21,bad,"Raises the price on a down forecast with no supporting reason. The ""competitive positioning"" line is filler."
+c22,good,Up forecast supports the raise to 1.668. Concise.
+c23,good,Up forecast (54%) supports the raise to 1.669. Grounded.
+c24,bad,"Says ""we set"" although the case is routed to the manager. It omits the −10.9% Brent move that triggered the review."
+c25,good,"Down forecast and volume rationale fit 1.729. ""Positive margin"" holds against the 1.481 floor."
+c26,good,The mean of 1.791 is grounded. It could have mentioned the −23.9% Brent shock behind the routing.
+c27,good,The +22.9% Brent rise and the max-allowed 1.649 are both correct. A strong reason.
+c28,good,Up forecast is cited and 1.749 is within the stated range. Yesterday's competitor jump of 11–12 cents would have been a stronger reason.
+c29,good,Down forecast is a valid reason. It misses the bigger drivers: Brent −21.7% and competitors down about 11 cents.
