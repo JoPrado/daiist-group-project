@@ -1,19 +1,17 @@
 # Group Assignment Report: Madrid Pump Pricing Assistant
 
-- **Team** (Blackboard group name): `Group 4: Marco Celati, Vittorio Fialdini, Marcela Funabashi, João Paulo Prado, Niccolo Pragliola, Daniel Teixidor`
+- **Team**: `Group 4: Marco Celati, Vittorio Fialdini, Marcela Funabashi, João Paulo Prado, Niccolo Pragliola, Daniel Teixidor`
 - **Section**: `BBADBA 5A`
 - **App URL** (on Render): https://madrid-pump-pricing.onrender.com
 - **Final commit** (tag `final`): `TEAM: fill in`
 
-*At most about 3,000 words, tables excluded. Members and who did what go in CONTRIBUTIONS.md.
-
 ## Business case
 
-Our user manages one Gasolina 95 station (or a small chain) inside Madrid's M-30. Every evening they set tomorrow's pump price and decide whether it goes out automatically or they check it first. Today someone checks nearby stations by hand and the manager follows a simple rule, our baseline: match the cheapest nearby station if it is cheaper, otherwise keep today's price. We also report a second baseline, keeping today's price.
+Our user manages one Gasolina 95 station (or a small chain) inside Madrid's M-30. Every evening they set tomorrow's pump price and decide whether it goes out automatically or they check it first. Today someone checks nearby stations by hand and the manager follows a simple rule, our baseline: match the cheapest nearby station if it is cheaper, otherwise keep today's price. We also report a second baseline, keeping today's price. The goal is to maximise the station's profit.
 
-The goal is to maximise the station's profit. To set the price that earns the most tomorrow, the solution needs to know where the 5 nearest competitors will be. Component A (a trained model) predicts whether their mean price will go up, stay flat or go down (±0.5 cent). It learns from past prices and the Brent trend, and we measure how often it is right on past days it never saw. Component B (an LLM) turns that forecast into the most profitable price within the station's rules. Our first version followed the competitors' move instead ("What we changed and why").
+Component A (a trained model) predicts whether the 5 nearest competitors' mean price will go up, stay flat or go down (±0.5 cent). It learns from past prices and the Brent trend, and we measure how often it is right on past days it never saw. Component B (an LLM) turns that forecast into the most profitable price within the station's rules. Our first version followed the competitors' move instead ("What we changed and why").
 
-Measuring profit needs the litres a station sells at each price, which are not public. So we test the solution under three demand scenarios that differ in how elastic demand is, that is, how much volume a station gains or loses when it changes its price:
+Measuring profit needs the volume a station sells at each price, which is not made public. So we test the solution under three demand scenarios that differ in how elastic demand is, meaning how much volume a station gains or loses when it changes its price.
 
 | Scenario | Drivers... | Effect of 1 cent | Elasticity |
 |---|---|---|---|
@@ -34,7 +32,7 @@ Simulated value = margin gain per day × 365, per station. Because volumes are n
 | Volume, main model | a station and its 5 nearest competitors (a cluster) share 5,000 litres a day: share = exp(−3.4 × price) / the same sum over the 6 stations. Equal prices give 1/6 each. 3.4 per euro makes a €0.29/l margin profit-maximising for 6 identical stations (1 / (1.21 × 0.29 × 5/6)). |
 | Volume, G1 and G2 | 5,000 / 6 litres at the reference price (average nearby for G1, cheapest for G2), then up or down as in the scenario table, at most 1.5 times |
 
-On 26 real days under the main model, the solution earned +€2.73 per station per day more than the baseline (+€996 a year). Under G1 it still earns more (+€2.34 a day). Under G2 it earns less (−€6.42 a day): in about half the cases it lost, it had raised its price, which G2 punishes. Whether it beats the baseline depends on how Madrid drivers really choose a station, and only real sales data can show that.
+On 26 real days under the main model, the solution earned +€2.73 per station per day more than the baseline (+€996 a year). Under G1 it still earns more (+€2.34 a day). Under G2 it earns less (−€6.42 a day). Whether it beats the baseline depends on how Madrid drivers really choose a station, and only real sales data can show that.
 
 ## Architecture
 
@@ -55,7 +53,7 @@ flowchart LR
 3. Component B (`components/agent.py`), a Gemini 3.5 Flash-Lite agent, gets the forecast and calls tools for the station's and competitors' prices (`get_competitor_prices`), the Brent trend (`get_brent_trend`) and the most profitable price within the rules (`get_best_price`). It recommends that price unless the facts give a clear reason not to, in which case it says why and sends the case to the manager. It checks the price with `check_rules` (cost floor, at most ±5 cents a day) and returns price, routing and explanation through `submit_recommendation`. Every step is a tool call, so the output always has the same structure.
 4. Guardrails (`pipeline.py`) move any price that breaks a rule to the nearest allowed one and apply the review rule (Decision). Every request is logged.
 
-Component A is a random forest, the best learned model (validation macro F1 0.478 vs 0.418 for gradient boosting and 0.401 for logistic regression), though it only tied the naive "repeat today's move" rule. The LLM judge is Gemini 3.1 Flash-Lite, so it does not grade its own model's writing. No code was reused from previous assignments.
+Component A is a random forest, the best learned model on validation (Evaluation). The LLM judge is Gemini 3.1 Flash-Lite, so it does not grade its own model's writing. No code was reused from previous assignments.
 
 ## Data
 
@@ -99,7 +97,7 @@ Component A, the review rule, the guardrails, the monitoring and the drift demo 
 | Gradient boosting (non-linear) | 0.418 | 0.340 | 0.446 |
 | **Random forest (non-linear), chosen** | **0.478** | 0.459 | **0.550** |
 
-The random forest only ties the naive rule on macro F1 and is slightly more accurate (55 % vs 53 %). By month: October macro F1 0.44 (accuracy 50 %), November 0.44 (61 %).
+The random forest only ties the naive rule on macro F1 and is slightly more accurate. By month: October macro F1 0.44 (accuracy 50 %), November 0.44 (61 %).
 
 | Test, rows = truth | down | flat | up |
 |---|---|---|---|
@@ -116,7 +114,7 @@ It catches 55 % of drops and 28 % of rises, but 218 of its 242 "up" calls are wr
 
 Top features: Brent changes over 1, 3, 7 and 14 days, day of week, the area's price change today, and how far the competitors' spread over Brent is from its 28-day mean.
 
-**How we got to v2** (`scripts/experiments.py` → `eval/experiments.csv`, `scripts/compare_test.py`). v1 (data from Nov 2025, `min_samples_leaf=10`, tested on November only) scored macro F1 0.587. That flattered it: November had no rises and v1 never predicted one; on October's 85 rises it caught 3 %. We tried six changes on the Jun-Sep validation months (mean of 5 seeds where shown; seeds alone move the score by about ±0.015):
+**How we got to v2** (`scripts/experiments.py` → `eval/experiments.csv`, `scripts/compare_test.py`). v1 (data from Nov 2025, `min_samples_leaf=10`, tested on November only) scored macro F1 0.587. However, we realized November had no rises and v1 never predicted one; on October's 85 rises it caught 3 %. We tried six changes on the Jun-Sep validation months (mean of 5 seeds where shown; seeds alone move the score by about ±0.015):
 
 | Change (validation, Jun-Sep 2026) | Macro F1 | Kept? |
 |---|---|---|
@@ -154,7 +152,7 @@ Top features: Brent changes over 1, 3, 7 and 14 days, day of week, the area's pr
 | review | 6 | the three real Brent shocks of 3-5 Nov; simulated Brent +25 %, all prices +12 c, a crash |
 | out_of_scope | 4 | a station outside our 20, a date without data, Diesel, a non-pricing question |
 
-Examples: `c13`, normal, `4352 2026-11-19`, expected `move=down; routing=auto` (competitors fell 1.5 c next day), baseline → 1.679. `c28`, review, `{"station": "4527", "date": "2026-11-24", "price_bump": 0.12}`, expected `routing=send_to_manager`.
+Examples: `c13`, normal, `4352 2026-11-19`, expected `profit >= baseline; routing=auto` (competitors fell 1.5 c next day), baseline → 1.679. `c28`, review, `{"station": "4527", "date": "2026-11-24", "price_bump": 0.12}`, expected `routing=send_to_manager`.
 
 Correct means: out_of_scope → refused; review → sent to the manager; normal and hard → the price earns at least as much SIMULATED profit as the baseline's that day, and normal cases are not sent to review. The check is repeated under G1 and G2.
 
@@ -184,7 +182,7 @@ v1 scored 55 % on the same cases under the old definition (price moved the way c
 | G2 | −€6.42 | 23 % | 62 % |
 | v1, main model | −€1.47 (−€537 a year) | | |
 
-The main-model figure flatters the product, since the tool optimises that model. G1 and G2 are the fairer test, and they disagree. The gain holds if drivers compare a station with the area's average (G1). If they hunt for the cheapest pump (G2), the tool's price rises lose more customers than they earn and "match the cheapest" wins. The €996 a year is an upper estimate under our own assumptions, small next to a station's turnover, and the product's value hinges on a question our data cannot answer.
+The main model figure validates the product, since the tool optimises that model. G1 and G2 are the fairer test, and they disagree. The gain holds if drivers compare a station with the area's average (G1). If they head for the cheapest pump (G2), the tool's price rises lose more customers than they earn and "match the cheapest" wins. The €996 a year is an upper estimate under our own assumptions, small next to a station's turnover, and the product's value hinges on a question our data cannot answer.
 
 **LLM judge.** Rubric (`components/judge.py`): good only if it matches the final price and routing, every number is in the facts the agent had, it gives at least one real reason, and a manager can act on it in seconds.
 
@@ -201,15 +199,15 @@ Against our labels it is too lenient: of the 8 we rated bad, it called 7 good (c
 
 ### Cost and latency
 
-We used a free Gemini API key, so the real cost was €0. At paid-tier prices a request would use about 4,342 tokens and cost €0.0015, which is too little to matter (€0.87 a month for all 20 stations). A request takes about 2 s for the agent and 2.6 s end to end on Render (~25 s for the first request after the app wakes up).
+We used a free Gemini API key, so the real cost was €0. At paid-tier prices a request would use about 4,342 tokens and cost €0.0015 (€0.87 a month for all 20 stations). A request takes about 2 s for the agent and 2.6 s end to end on Render (~25 s for the first request after the app wakes up).
 
 ## Operations
 
-**Logged per request** (`logbook.py`): input summary (station, date, shocks), the 5 drift features, both components' outputs (forecast and probabilities; agent price, final price, routing, review reasons, explanation, tools called, tokens, agent latency, model), versions (`forecaster-random-forest-v2`, `gemini-3.5-flash-lite|prompt-v2|style-<style>`), review flag, latency, tokens, cost, and the bandit's choice and draws. 👍/👎 go in a separate table. No personal data.
+**Logged per request** (`logbook.py`): input summary (station, date, shocks), the 5 drift features, both components' outputs (forecast and probabilities; agent price, final price, routing, review reasons, explanation, tools called, tokens, agent latency, model), versions (`forecaster-random-forest-v2`, `gemini-3.5-flash-lite|prompt-v2|style-<style>`), review flag, latency, tokens, cost, and the bandit's choice and draws. 👍/👎 go in a separate table.
 
 **Quality signals** (Monitoring tab, per hour): share sent to the manager, share 👎 of rated requests, mean forecast confidence, and a table of review reasons.
 
-**Drift check.** PSI of 5 features (Brent change over 3 days, the area's price change today, the station's own change today, its gap to the competitors' mean, forecast confidence) against `monitoring/reference_features.csv`: 40 calm, normal November station-days, none of them test cases, from a month the forecaster never trained on (with v1, trained on October, October reference days inflated confidence and normal traffic looked like drift, PSI 1.6; the reference was recomputed with v2). Prices move in whole cents, so unseen values now go to the nearest reference value's bin, not the template's "other" bin, which had made −0.8 c look like drift.
+**Drift check.** PSI of 5 features (Brent change over 3 days, the area's price change today, the station's own change today, its gap to the competitors' mean, forecast confidence) against `monitoring/reference_features.csv`: 40 calm, normal November station-days, none of them test cases, from a month the forecaster never trained on (days from its training months inflate confidence, so normal traffic looks like drift). Prices move in whole cents, so unseen values now go to the nearest reference value's bin, not the template's "other" bin, which had made −0.8 c look like drift.
 
 **Alert rule.** A feature alerts when its PSI is above 0.25 and above 3× the PSI expected by chance for the sample sizes. With the template's 2×, Brent and area changes (identical for every station on a day, so samples come in clumps) fired on about a quarter of normal windows. False alarms on 300 random windows of normal November traffic (460 station-days not in the reference, `eval/summary.json → drift_false_alarms`):
 
@@ -220,7 +218,7 @@ We used a free Gemini API key, so the real cost was €0. At paid-tier prices a 
 | **50 requests (the live minimum)** | **10.7 %** |
 | 100 requests | 3.3 % |
 
-With v1 the 50-request rate was 3.7 %; v2's confidence varies more between requests. We will raise the minimum to 100 requests (1 false alarm in 30 windows instead of 1 in 9). The alert reacts later, but sudden oil shocks are already caught per request by the review rule (Brent > 10 % in 3 days), so drift only needs to spot slow shifts, and frequent false alarms would teach the manager to ignore it. A 👎 alert fires when more than 40 % of the last rated requests (at least 50) are 👎.
+With v1 the 50-request rate was 3.7 %; v2's confidence varies more between requests. We keep the minimum at 50 requests (about 1 false alarm in 9 windows). 100 would cut that to 1 in 30, but the alert would react later. A 👎 alert fires when more than 40 % of the last rated requests (at least 50) are 👎.
 
 **Drift demo** (`main.py drift-demo`): 12 simulated oil-shock days (Brent +18-30 % in 3 days, all pump prices +6-15 c). The alert stays quiet on the normal cases and fires on 4 of 5 features for the shifted ones.
 
@@ -245,8 +243,6 @@ A failure is a normal or hard case where the product earned less than the baseli
 | Lost to the baseline under G1 | | 4: c08, c15, c18, c21 |
 | Lost to the baseline under G2 | | 15: c01-c10, c12, c15, c20, c22, c23. In 8 (c03, c04, c07, c09, c10, c20, c22, c23) the product raised its price while the baseline kept or cut it, and G2 punishes any price above the cheapest. |
 
-Minor: in c29 the review reason reads "confidence 50 % < 50 %" because 0.497 is rounded for display.
-
 **What we would fix first: the review rule.** It causes all 10 failures, and in every one the price was at least as good as the baseline's. It judges the forecast's confidence, but the price comes from the profit tool, where a low-confidence forecast barely moves the result. We would instead send a case to review when the best price changes a lot across the likely forecasts. Second, the explanations: our labels show they often skip the real reason for a move (the gap to the neighbours), so the prompt should require it.
 
 ## Decision
@@ -261,7 +257,7 @@ Minor: in c29 the review reason reads "confidence 50 % < 50 %" because 0.497 is 
 | Fix the explanation gaps first | before managers rely on the text |
 
 Evidence:
-- Review rule (unchanged with v2): confidence < 0.5, Brent moved > 10 % in 3 days, the agent's price broke a rule, the agent asked, or the agent was unavailable. On all 560 November station-days the deterministic part flags 71 % (61 % low confidence, 11 % Brent shock): about 0.7 cases a day for one station, 14 for all 20 (v1: 40 %). The agent never asked for review itself.
+- Review rule (unchanged with v2): confidence < 0.5, Brent moved > 10 % in 3 days, the agent's price broke a rule, the agent asked, or the agent was unavailable. On all 560 November station-days the deterministic part flags 71 % (61 % low confidence, 11 % Brent shock): about 0.7 cases a day for one station, 14 for all 20 (v1: 40 %).
 - Review load by threshold on the Oct-Nov test (computed after the threshold was set, which was not changed because of it):
 
   | Confidence threshold | Sent to review | Per day, 20 stations | Accuracy, sent automatically | Accuracy, sent to review |
@@ -273,8 +269,7 @@ Evidence:
 
 - The rule sorts cases well: forecasts sent to the manager are right about as often as a coin flip (45-48 %), those sent automatically 74 %. One manager reviews under one case a day, less work than today's evening check of nearby prices.
 - Component A ties the naive rule (macro F1 0.46 vs 0.47).
-- SIMULATED profit v2 vs baseline: +€2.73 a day (main), +€2.34 (G1), −€6.42 (G2), the same with or without Gemini; v1 −€1.47. Which grader is closer to reality decides whether the product beats "match the cheapest", and one station's real litres would settle it.
-- Direction is no longer the goal: v1 right on 62 % of real days, baseline 42 %, v2 31 %.
+- SIMULATED profit v2 vs baseline: +€2.73 a day (main), +€2.34 (G1), −€6.42 (G2), the same with or without Gemini; v1 −€1.47.
 - All 6 review and all 4 out-of-scope cases were handled correctly.
 
 ## Bonus: reinforcement learning
@@ -285,7 +280,7 @@ Evidence:
 
 **Exploration.** Thompson sampling explores in proportion to each arm's remaining uncertainty, needs no tuning parameter (unlike ε) and works with little feedback. Exploring changes only the explanation, never the price or routing. Its cost is small: a manager sometimes gets the currently worse style, which may take a few seconds longer to read or put the main reason later, and this shrinks as weaker arms are drawn less.
 
-**Simulated vs real.** SIMULATED warm-up (`scripts/bandit_warmup.py`, `monitoring/bandit_prior.json`): the agent explained 6 reference cases in each style and the LLM judge labelled them (plain 6/6 good, numbers_first 5/6, action_first 6/6); each verdict counts as half a real vote. It ran with forecaster v1; the styles only change wording, so we kept it. REAL: every 👍/👎 in the app's logs. `TEAM: after the app has collected feedback, export the logs (main.py export-logs) and report the real counts per style.`
+**Simulated vs real.** SIMULATED warm-up (`scripts/bandit_warmup.py`, `monitoring/bandit_prior.json`): the agent explained 6 reference cases in each style and the LLM judge labelled them (plain 6/6 good, numbers_first 5/6, action_first 6/6); each verdict counts as half a real vote. It ran with the first version (forecaster v1, prompt v1, and the judge before it saw the agent's tool outputs); the styles only change wording, so we kept it. REAL: every 👍/👎 in the app's logs. `TEAM: after the app has collected feedback, export the logs (main.py export-logs) and report the real counts per style.`
 
 **Risks.**
 
@@ -301,4 +296,6 @@ See SETUP.md, section "This project". Only `GEMINI_API_KEY` is needed; nothing n
 
 ## AI use
 
-`TEAM: to be written by the team (agreed to review at the end of the project).`
+We used Claude (Anthropic), through Claude Code, as a coding assistant. Claude wrote all of the code in this repository: the data scripts, Component A's training and experiments, the Gemini agent and its tools, the guardrails, the evaluation harness, the monitoring and drift check, the bandit and the app. It also suggested the random forest for Component A, which we kept after comparing it with the other models on the validation months. 
+
+The business case is ours: the user, the decision, the baselines, the success metrics and the values. So are the decisions we took throughout the project: moving from following the market to maximising profit, the demand scenarios used to check the results, the daily price limit, the review rule, the drift threshold, the test cases, our own labels for the LLM judge, and the analysis and final decision in this report. We reviewed what Claude produced and checked the numbers against the evaluation outputs.

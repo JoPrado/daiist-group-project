@@ -27,7 +27,7 @@ from components import agent, data, forecaster, tools
 
 # --- The review rule (justified in REPORT.md) ---------------------------------------------
 # Send to the manager when ANY of these holds:
-REVIEW_BELOW_CONFIDENCE = 0.50   # component A is unsure: test accuracy is 40% below 0.5 vs 58-81% above
+REVIEW_BELOW_CONFIDENCE = 0.50   # component A is unsure: test accuracy is 45-47% below 0.5 vs 61-91% above
 BRENT_SHOCK_3D = 0.10            # Brent moved more than 10% in 3 days (about the 90th percentile of the year)
 # ... or the agent's price broke a rule, or the agent itself asked for review, or the agent was unavailable.
 
@@ -47,7 +47,7 @@ def versions(style: str = "plain") -> dict:
 def review_reasons(forecast: dict, feats: dict, b: dict, rule_check: dict) -> list[str]:
     reasons = []
     if forecast["confidence"] < REVIEW_BELOW_CONFIDENCE:
-        reasons.append(f"forecast confidence {forecast['confidence']:.0%} < {REVIEW_BELOW_CONFIDENCE:.0%}")
+        reasons.append(f"forecast confidence {forecast['confidence']:.1%} < {REVIEW_BELOW_CONFIDENCE:.1%}")
     if abs(feats["brent_chg_3d"]) > BRENT_SHOCK_3D:
         reasons.append(f"Brent moved {feats['brent_chg_3d']:+.1%} in 3 days")
     if not rule_check["ok"]:

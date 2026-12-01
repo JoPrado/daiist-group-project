@@ -252,7 +252,7 @@ def recommend(ctx: data.Context, forecast: dict, raw_input: str, *, style: str =
             "recommended_price": fallback_price(ctx, forecast),
             "agent_routing": "send_to_manager",
             "explanation": f"The AI assistant was unavailable ({type(error).__name__}: {str(error)[:120]}). "
-                           "This price follows the forecast and the station's usual gap to its competitors; please check it.",
+                           "This is the most profitable price within the rules given the forecast (get_best_price); please check it.",
             "tools_called": [],
             "input_tokens": 0,
             "output_tokens": 0,

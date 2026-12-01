@@ -11,9 +11,10 @@ only the data (dates, Brent, what competitors did next), never the product's own
                         excludes Brent-shock days (> 10% in 3 days), which the review rule already flags.
     eval/shifted.csv    12 days with a simulated oil shock (Brent +18..30% in 3 days, pump prices +6..15 c)
 
-`expected`: for in-scope cases, what competitors actually did next day (move=up/flat/down) and the
-routing a correct product gives; `baseline`: what today's practice ("match the cheapest nearby
-station") would have set.
+`expected`: what a correct product does (evaluate.is_correct): normal and hard cases earn at least as
+much SIMULATED profit as the baseline (normal ones also go out automatically), review cases go to the
+manager, out-of-scope ones are refused; `notes` say what competitors actually did next day; `baseline`:
+what today's practice ("match the cheapest nearby station") would have set.
 """
 
 import csv
@@ -69,7 +70,7 @@ def main() -> None:
     calm_days = sorted(calm.date.dt.strftime("%Y-%m-%d").unique())
     for day in rng.choice(calm_days, size=16, replace=False):
         station = rng.choice(stations)
-        add("normal", station, day, "move={move}; routing=auto",
+        add("normal", station, day, "profit >= baseline; routing=auto",
             "ordinary day; competitors moved {move_c:+.2f} c next day")
 
     # hard: big next-day moves, a contradictory signal, a split day and the low-cost station
@@ -79,8 +80,8 @@ def main() -> None:
             ("2026-11-26", "split day: half of the stations moved")]
     for day, why in hard:
         station = rng.choice([s for s in stations if (s, day) not in used])
-        add("hard", station, day, "move={move}", why + "; competitors moved {move_c:+.2f} c")
-    add("hard", "3213", "2026-11-19", "move={move}", "low-cost station (Ballenoil), the only one of its kind")
+        add("hard", station, day, "profit >= baseline", why + "; competitors moved {move_c:+.2f} c")
+    add("hard", "3213", "2026-11-19", "profit >= baseline", "low-cost station (Ballenoil), the only one of its kind")
 
     # review: real Brent shocks, and simulated ones the product should not decide alone
     for day, station in (("2026-11-03", "4352"), ("2026-11-04", "4710"), ("2026-11-05", "4531")):

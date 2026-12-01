@@ -7,7 +7,7 @@ November traffic and on the oil-shock inputs of eval/shifted.csv):
 - Drift fires when a feature's PSI exceeds 0.25 AND 3x the PSI chance alone gives for these
   sample sizes. With 2x, as in the template, brent_chg_3d and area_chg_1d (the same for every
   station on a given day, so samples come in clumps) fired on ~1/4 of normal windows each.
-- The live alert waits for 50 requests: false alarms are ~4% at 50 and ~1% at 100, while the
+- The live alert waits for 50 requests: false alarms are 10.7% at 50 and 3.3% at 100, while the
   oil-shock inputs give PSI 4-7, far above the threshold.
 - 👎 alert at 40% of rated requests: about twice the share of cases the review rule already
   sends to the manager on calm days, i.e. clearly worse than what we evaluated.
